@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.28';
-var BUILD_STAMP   = '2026-11-21 · Engine v2.28 · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.30';
+var BUILD_STAMP   = '2026-11-29 · Engine v2.28 · 🔒 STRONG SINGLE (consensus + FOCUSED + 8 or fewer starters, display only) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
@@ -8068,7 +8068,7 @@ var SCENARIO_COLOR_V3={HOT_PACE:'#c05030',LONE_SPEED:'#30a060',CONTESTED_SPEED:'
    ═══════════════════════════════════════════════════════════════════════ */
 var ML_BLEND_ON=true;
 var VALUE_SHOW=false;   /* v4.25 — VALUE / PRIME_VALUE flags hidden (claude/flag_impact_20261121.md) */
-var TOSS_RE=/CLASS_BELOW_FIELD|CLASS_CONCERN|LAYOFF CONCERN/i;
+var TOSS_RE=/CLASS_BELOW_FIELD|CLASS_CONCERN|LAYOFF CONCERN/i;   /* v4.30 — relabelled WIN TOSS (Colin, Nov 29): toss test row 32 — wins below the tote, top 3 at the tote */
 var WORK_RE=/TOP WORK|WRK-ELITE/i;   /* v4.26 green work chips */   /* v4.25 toss flags */
 var NTL_SHOW=true;   /* v4.21 — need-the-lead v2 chip (display only) */
 /* v4.27 — fast-time work: 4f under :48.0 or 5f under 1:00.0 (worktext like "4D(FT)FG : 47.4B", "5D(FT)FG :59.8B") */
@@ -8495,7 +8495,7 @@ function engineFlagHtml(d){
   if(!d)return '';
   if(d.src==='engine'){
     var tg=pickTags(d,4),all=String(d.flags||'').split(/\s{2,}/).map(function(s){return s.trim();}).filter(Boolean);
-    var html=(/LONGSHOT ANGLE/.test(d.tp||'')?'<span class="eng-flag" style="background:#3a2a05;border:1px solid #d4a017;color:#f5c542;font-weight:700" title="Engine tourney tag: longshot angle (morning line 8-1 or more with a strong angle score). Oct 22–Nov 14 2026, graded on the full field: 198 picks that ran, 19 won (9.6%), top 3 32%; $2 win ROI 0% with every winner included (−20% without the two biggest). A price/exotics angle, not a win bet.">💡 LONGSHOT</span>':'')+tg.map(function(t){return (WORK_RE.test(t.full)?'<span class="eng-flag" style="background:#12502c;border:1px solid #52b788;color:#fff;font-weight:700" title="ELITE WORK — '+t.full.replace(/"/g,'&quot;')+'. TOP WORK = ranked in the top 10% of 10+ works in the last 30 days (raises win % ×1.15–2.0, v4.20). WRK-ELITE = elite debut work: won 21-22% on fall 2026 and 2023, more than the site % said.">★ '+t.txt+'</span>':TOSS_RE.test(t.full)?'<span class="eng-flag" style="background:#7a1020;border:1px solid #ff5c6e;color:#fff;font-weight:700" title="TOSS FLAG — '+t.full.replace(/"/g,'&quot;')+'. Fall 2026 + 2023: these horses won 4-12% and missed the board more often than their final odds said.">✖ '+t.txt+'</span>':'<span class="eng-flag '+(t.neg?'ef-neg':'ef-pos')+'" title="'+t.full.replace(/"/g,'&quot;')+'">'+t.txt+'</span>');}).join('');
+    var html=(/LONGSHOT ANGLE/.test(d.tp||'')?'<span class="eng-flag" style="background:#3a2a05;border:1px solid #d4a017;color:#f5c542;font-weight:700" title="Engine tourney tag: longshot angle (morning line 8-1 or more with a strong angle score). Oct 22–Nov 14 2026, graded on the full field: 198 picks that ran, 19 won (9.6%), top 3 32%; $2 win ROI 0% with every winner included (−20% without the two biggest). A price/exotics angle, not a win bet.">💡 LONGSHOT</span>':'')+tg.map(function(t){return (WORK_RE.test(t.full)?'<span class="eng-flag" style="background:#12502c;border:1px solid #52b788;color:#fff;font-weight:700" title="ELITE WORK — '+t.full.replace(/"/g,'&quot;')+'. TOP WORK = ranked in the top 10% of 10+ works in the last 30 days (raises win % ×1.15–2.0, v4.20). WRK-ELITE = elite debut work: won 21-22% on fall 2026 and 2023, more than the site % said.">★ '+t.txt+'</span>':TOSS_RE.test(t.full)?'<span class="eng-flag" style="background:#7a1020;border:1px solid #ff5c6e;color:#fff;font-weight:700" title="WIN TOSS — '+t.full.replace(/"/g,'&quot;')+'. Tested Nov 22–28 2026 (354 horses): won 16 vs 24.6 expected from the final odds (about a third less), but finished top 3 right at the odds (72 vs 70.3). Don\'t use on top; keep for 2nd–4th in exotics.">✖ WIN TOSS · '+t.txt+'</span>':'<span class="eng-flag '+(t.neg?'ef-neg':'ef-pos')+'" title="'+t.full.replace(/"/g,'&quot;')+'">'+t.txt+'</span>');}).join('');
     if(all.length>tg.length)html+='<span class="eng-flag ef-inf" style="opacity:.6" title="'+all.join(' · ').replace(/"/g,'&quot;')+'">+'+(all.length-tg.length)+'</span>';
     return html;
   }
@@ -9427,7 +9427,7 @@ function _printFigs(h){
   function r(l,v){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px"><span style="font-size:8px;letter-spacing:.3px;color:#444">'+l+'</span><span style="font-size:13px;font-weight:700">'+(v>0?Math.round(v):'—')+'</span></div>';}
   return '<div style="border-left:1px solid #c8c8b8;padding-left:6px;line-height:1.3">'+r('LAST',last)+r('AVG 4',avg)+'</div>';
 }
-function printCardsHtml(ranked,race,consPP){
+function printCardsHtml(ranked,race,consPP,strongS){
   var act=ranked.filter(function(h){return !h.scratched;});
   var cls=act.filter(function(h){return h.avgcls>0;}).map(function(h){return h.avgcls;});
   var cMax=cls.length>1?Math.max.apply(null,cls):null,cMin=cls.length>1?Math.min.apply(null,cls):null;
@@ -9441,7 +9441,8 @@ function printCardsHtml(ranked,race,consPP){
   act.forEach(function(h,i){
     var e=h.eng||{},bk=BK[e.bucket]||['—','#888'],top=TOP[i],col=top?top[1]:'#1a1a0a';
     var vf=false;if(i===0&&race.surface!=='T'){var imp=oddsToProb(h.odds)*100;if(favH&&favH.pp!==h.pp&&imp>0&&h.winPct>=2*imp)vf=true;}
-    var tags=pickTags(e,4).map(function(t){return '<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid '+(t.neg?'#c05060':'#3a8a5a')+';color:'+(t.neg?'#b03a4a':'#2a7a4a')+';padding:0 3px;margin-right:2px;font-size:8.5px'+(TOSS_RE.test(t.full)?';background:#b03a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':WORK_RE.test(t.full)?';background:#2a7a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':'')+'">'+(TOSS_RE.test(t.full)?'✖ ':WORK_RE.test(t.full)?'★ ':'')+t.txt+'</span>';}).join('');
+    var tags=pickTags(e,4).map(function(t){return '<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid '+(t.neg?'#c05060':'#3a8a5a')+';color:'+(t.neg?'#b03a4a':'#2a7a4a')+';padding:0 3px;margin-right:2px;font-size:8.5px'+(TOSS_RE.test(t.full)?';background:#b03a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':WORK_RE.test(t.full)?';background:#2a7a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':'')+'">'+(TOSS_RE.test(t.full)?'✖ WIN TOSS · ':WORK_RE.test(t.full)?'★ ':'')+t.txt+'</span>';}).join('');
+    if(consPP!=null&&h.pp===consPP)tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #2a7a4a;color:#1d5c37;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px">'+(strongS?'🔒 STRONG SINGLE':'✅ CONSENSUS')+'</span>'+tags;
     if(_isLong(h))tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #b08a10;background:#f5c542;color:#3a2a05;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact">💡 LONGSHOT</span>'+tags;
     if(h.lts===0&&h.fts)tags='<span style="border:1px solid #7a40c0;color:#7a40c0;padding:0 4px;margin-right:3px;font-size:9px">'+h.fts.flag+'</span>'+tags;
     var days=e.days?(+e.days>=90?box(e.days,'#c03040'):e.days):'—';
@@ -9492,13 +9493,13 @@ function printAllResults(){
     html+='<div class="print-pace-label" style="color:'+(pa.speedColor||pa.scenarioColor)+'">'+(pa.speedLabel||pa.scenario.replace(/_/g,' '))+'</div>';
     html+='<div class="print-pace-desc">'+(pa.speedDesc||pa.scenarioDesc)+'</div>';
     html+='</div>';
-    html+=printCardsHtml(ranked,race,_consPP(res,ranked));
+    html+=printCardsHtml(ranked,race,_consPP(res,ranked),_strongOn(res,ranked));
     if(res.engineDetail&&res.engineDetail[0]&&res.engineDetail[0].src==='engine'){
       var pTI=ticketInfo(res,ranked);
       var pT=function(L){var l=pTI.rows.filter(function(r){return r.tier===L;});return l.length?l.map(function(r){return '#'+r.h.pp+' '+r.h.name;}).join(', '):'—';};
       html+='<div style="font-family:Arial,Helvetica,sans-serif;font-size:11px;border:1px solid #b0b0a0;padding:5px 9px;margin-bottom:6px;line-height:1.4">'+
         '<b>TICKET</b> &nbsp;<b>A:</b> '+pT('A')+'<br><span style="padding-left:54px"><b>B:</b> '+pT('B')+'</span><br><span style="padding-left:54px"><b>C:</b> '+pT('C')+'</span><br>'+
-        (pTI.cons?'<b>✅ CONSENSUS SINGLE: #'+pTI.cons.pp+' '+pTI.cons.name+'</b><br>':'')+
+        (pTI.cons?'<b>'+(pTI.strong?'🔒 STRONG SINGLE':'✅ CONSENSUS SINGLE')+': #'+pTI.cons.pp+' '+pTI.cons.name+'</b><br>':'')+
         '<b>WIDTH: '+pTI.label+'</b>'+(pTI.rows.length>=10?' · <b>⚠ BIG FIELD ('+pTI.rows.length+')</b>':'')+(pTI.raceLabel?' ('+pTI.raceLabel.replace(/^[^A-Z]+/,'')+')':'')+' — '+pTI.k50+' horses ≈ 1 in 2 · '+pTI.k65+' ≈ 2 in 3 · '+pTI.k80+' ≈ 9 in 10'+_printWidthBar(pTI)+'</div>';
     }
     var pActiveNotes=pa.horseNotes.filter(function(n){return n.erl&&n.erl>0;});
@@ -9638,7 +9639,9 @@ function ticketInfo(res,ranked){
       var q=oddsToProb(r.h.odds);if(q>mBest+1e-9){mBest=q;mTop=r.h;mTie=false;}else if(Math.abs(q-mBest)<=1e-9)mTie=true;});
     if(sTop===eTop&&mTop===eTop&&!mTie&&sBest>0)cons=eTop;
   }
-  return {rows:rows,k50:k50,k65:k65,k80:k80,label:label,col:col,note:note,raceLabel:rl,cons:cons};
+  /* v4.30 STRONG SINGLE (🔒): consensus + 8 or fewer starters + FOCUSED. Fall 2026: 87 of 173 won (50.3%) vs 44% all consensus; 2023 (FG TAM CD SAR): 44.2% vs 32.6% other consensus. Display only; monitored from Nov 29 2026 (tracking row 37). */
+  var strong=!!(cons&&rows.length<=8&&label==='FOCUSED');
+  return {rows:rows,k50:k50,k65:k65,k80:k80,label:label,col:col,note:note,raceLabel:rl,cons:cons,strong:strong};
 }
 function _tbPP(h){return '<span class="pp-box" style="background:'+kidPostColor(h.pp)+';color:'+kidPostTextColor(h.pp)+(h.pp==2||h.pp==18?';border-color:#8a8a7a':'')+'">'+h.pp+'</span>';}
 function renderTicketBuilder(res,ranked){
@@ -9683,8 +9686,8 @@ function renderTicketBuilder(res,ranked){
   cols+='</div>';
   var foot='<div style="font-family:monospace;font-size:9px;color:var(--muted);margin-top:8px;padding:0 6px;line-height:1.6">A/B/C are the Equibase engine\'s own grades. On 202 test races A+B caught 51% of winners with 2.5 horses per race on average — about the same as the model\'s top 2–3. A structuring aid for tickets, not a proven betting edge.</div>';
   var consHtml=t.cons?'<div style="background:var(--card);border:1px solid var(--green-b);border-left:5px solid var(--green-b);padding:10px 14px;margin-bottom:10px">'+
-    '<div style="font-family:monospace;font-size:13px;font-weight:700;color:var(--green-b);display:flex;align-items:center;gap:8px;flex-wrap:wrap">✅ CONSENSUS SINGLE '+_tbPP(t.cons)+'<span class="hn" style="font-size:13px">'+t.cons.name+'</span></div>'+
-    '<div style="font-family:monospace;font-size:10px;color:var(--text);margin-top:4px;line-height:1.6">Engine #1, simulator #1 and morning-line favourite all agree. In testing these won 42% alone (111 races) · 58% with 2 horses · 71% with 3.</div></div>':'';
+    '<div style="font-family:monospace;font-size:13px;font-weight:700;color:var(--green-b);display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+(t.strong?'🔒 STRONG SINGLE ':'✅ CONSENSUS SINGLE ')+_tbPP(t.cons)+'<span class="hn" style="font-size:13px">'+t.cons.name+'</span></div>'+
+    '<div style="font-family:monospace;font-size:10px;color:var(--text);margin-top:4px;line-height:1.6">'+(t.strong?'Consensus single in a FOCUSED race with 8 or fewer starters — the strongest single the site shows. Fall 2026: won 50% (87 of 173); 2023: 44% vs 33% for other consensus singles.':'Engine #1, simulator #1 and morning-line favourite all agree. Fall 2026: won 44% (138 of 313)'+(t.rows.length>=9?'; in fields of 9+ only about 1 in 3 — consider a backup.':'.'))+'</div></div>':'';
   el.innerHTML=consHtml+width+cols+foot+_raceArrowsHtml();
 }
 
@@ -9692,7 +9695,8 @@ function renderTicketBuilder(res,ranked){
 /* ═══ v4.0 STACKED HORSE CARDS — every horse, model order (replaces Top Picks + Full Field table) ═══ */
 function _isLong(h){return !!(h&&h.eng&&/LONGSHOT ANGLE/.test(h.eng.tp||''));}
 function _consPP(res,ranked){try{if(!res||!res.engineDetail||!res.engineDetail[0]||res.engineDetail[0].src!=='engine')return null;var c=ticketInfo(res,ranked.filter(function(h){return !h.scratched;})).cons;return c?c.pp:null;}catch(e){return null;}}
-function renderFieldCards(ranked,race,consPP){
+function _strongOn(res,ranked){try{if(!res||!res.engineDetail||!res.engineDetail[0]||res.engineDetail[0].src!=='engine')return false;return !!ticketInfo(res,ranked.filter(function(h){return !h.scratched;})).strong;}catch(e){return false;}}
+function renderFieldCards(ranked,race,consPP,strongS){
   var wrap=document.getElementById('fieldCards');if(!wrap)return;
   var act=ranked.filter(function(h){return !h.scratched;});
   var cls=act.filter(function(h){return h.avgcls>0;}).map(function(h){return h.avgcls;});
@@ -9717,6 +9721,7 @@ function renderFieldCards(ranked,race,consPP){
       engineFlagHtml(e)+
       (h.winOverride?'<span class="flag" title="Moved to the top: its win % is '+WIN_OVERRIDE_PTS+'+ points above the model-score #1. Tested Nov 21 2026 on 830 fall and 2,323 2023 races: more top-pick winners on both (232 to 238, 680 to 691)." style="border:1px solid #6fe0a8;color:#6fe0a8;font-weight:700">⬆ WIN % TOP</span>':'')+
       ((h.engTop&&i>0)?'<span class="flag" title="The engine scored this horse highest. It ranks lower here because the morning line rates it a longer price. In testing, these won less often but paid more ($12.39 average) — a price play, not the most likely winner." style="border:1px solid #c9a84c;color:#c9a84c;font-weight:700">⚙ ENGINE TOP</span>':'');
+    if(consPP!=null&&h.pp===consPP)tags='<span class="flag" style="border:1px solid var(--green-b);color:var(--green-b);font-weight:700">'+(strongS?'🔒 STRONG SINGLE':'✅ CONSENSUS')+'</span>'+tags;
     html+='<div class="hc'+(top?'':' rest')+'" style="border-top-color:'+(top?top[1]:'var(--border)')+((consPP!=null&&h.pp===consPP)?';background:linear-gradient(rgba(82,183,136,.10),rgba(82,183,136,.10)),var(--card)':_isLong(h)?';background:linear-gradient(rgba(245,197,66,.09),rgba(245,197,66,.09)),var(--card)':'')+(valueFlag?';outline:2px solid #b07cd6;outline-offset:2px':'')+'">'+
       '<div class="hc-head"><span style="color:'+(top?top[1]:'var(--muted)')+'">'+(top?top[0]:'#'+(i+1))+(valueFlag?' <span style="color:#b07cd6;font-weight:700">◆ VALUE</span>':'')+'</span>'+(top?'<span>MODEL RANK #'+(i+1)+'</span>':'')+'</div>'+
       '<div class="hc-body">'+
@@ -9997,7 +10002,7 @@ function renderResults(){
     card.innerHTML='<div class="plbl">'+lbl+(valueFlag?' <span style="color:#b07cd6;font-weight:700">\u25C6 VALUE</span>':'')+'</div><div class="pname">'+top.name+'</div><div class="psub">PP'+top.pp+' · '+top.odds+' MO · '+st.label+(top.eng&&top.eng.form&&top.eng.form!=='CONSISTENT'?' · '+top.eng.form:'')+'</div><div class="style-bar">'+pipHtml+'<span class="style-label">'+styleDesc(top)+'</span></div><div class="pstats"><div class="pstat"><span class="val">'+(top.score||0).toFixed(1)+'</span><span class="lbl">MODEL SCORE</span></div><div class="pstat"><span class="val">'+top[sk]+'%</span><span class="lbl">'+vl+' RATE</span></div><div class="pstat"><span class="val">'+(top.pfigfin||'—')+'</span><span class="lbl">FIN PACE FIG</span></div></div>';
     pg.appendChild(card);
   });
-  renderFieldCards(ranked,race,_consPP(simResults,ranked));
+  renderFieldCards(ranked,race,_consPP(simResults,ranked),_strongOn(simResults,ranked));
   renderPaceScenario(paceAnalysis,horses,ranked);
 
   var tbody=document.getElementById('winTbody');tbody.innerHTML='';
