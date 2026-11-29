@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.30';
-var BUILD_STAMP   = '2026-11-29 · Engine v2.28 · 🔒 STRONG SINGLE (consensus + FOCUSED + 8 or fewer starters, display only) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.31';
+var BUILD_STAMP   = '2026-11-29 · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · 🔒 STRONG SINGLE (consensus + FOCUSED + 8 or fewer starters, display only) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
@@ -7104,7 +7104,7 @@ function parseMain(xml){
   raceData=[];
   races.forEach(function(re){
     var gt=function(t){var el=re.querySelector(':scope > '+t);return el?el.textContent.trim():null;};
-    var race={_el:re,race:gt('race'),dist:gt('dist_disp')||gt('distance'),surface:gt('surface'),purse:gt('purse'),track:gt('track'),raceDate:gt('race_date'),todaysCls:parseFloat(gt('todays_cls'))||0,distNum:parseFloat(gt('distance'))||0,stkorclm:(gt('stkorclm')||'').toUpperCase(),stkClmMd:(gt('stk_clm_md')||'').toUpperCase(),claimAmt:parseFloat(gt('claimamt'))||0,ageRestr:(gt('age_restr')||'').trim(),horses:[]};
+    var race={_el:re,race:gt('race'),dist:gt('dist_disp')||gt('distance'),surface:gt('surface'),purse:gt('purse'),track:gt('track'),raceDate:gt('race_date'),postTime:gt('post_time'),betOpt:gt('bet_opt'),todaysCls:parseFloat(gt('todays_cls'))||0,distNum:parseFloat(gt('distance'))||0,stkorclm:(gt('stkorclm')||'').toUpperCase(),stkClmMd:(gt('stk_clm_md')||'').toUpperCase(),claimAmt:parseFloat(gt('claimamt'))||0,ageRestr:(gt('age_restr')||'').trim(),horses:[]};
     re.querySelectorAll(':scope > horsedata').forEach(function(he){
       var hg=function(t){var el=he.querySelector(':scope > '+t);return el?el.textContent.trim():null;};
       var n=function(v){var f=parseFloat(v);return(!isNaN(f)&&v&&v!=='NA'&&v!==''&&f!==0)?f:null;};
@@ -9467,12 +9467,115 @@ function printCardsHtml(ranked,race,consPP,strongS){
   });
   return '<div style="margin:6px 0 8px">'+out+'</div>';
 }
+
+/* v4.31 QUICK SHEET — one-glance first page(s) of Print All Races, DRF style (Colin, Nov 29 2026).
+   Header + best-bets strip (strong singles, consensus singles, longshots, spread), then every race:
+   whole field in DD model order (top 3 bold above the line), ML, Fair, jockey, trainer, win %, run style,
+   and the early-speed horses (QSP 5+, or the top 2 when nobody has 5). Display only. */
+function _qsTc(n){return String(n||'').toLowerCase().replace(/(^|[\s\-\(\/])([a-z])/g,function(m,a,b){return a+b.toUpperCase();}).replace(/\bMc([a-z])/g,function(m,a){return 'Mc'+a.toUpperCase();});}
+function _qsShort(n){var p=String(n||'').trim().split(/\s+/);if(!p[0])return '—';if(p.length<2)return _qsTc(p[0]);
+  var isS=function(x){return /^(jr\.?|ii|iii)$/i.test(x);};
+  var sfx=p.slice(1).filter(isS),fst=p.slice(1).filter(function(x){return !isS(x);});
+  return _qsTc(p[0])+(sfx.length?' '+sfx.map(_qsTc).join(' ').replace(/Ii/g,'II').replace(/IIi/g,'III'):'')+(fst.length?' '+fst[0].charAt(0).toUpperCase():'');}
+function _qsBets(b){if(!b)return '';
+  b=b.replace(/\s*\/?\s*Odd vs Even/gi,'').replace(/Daily Double/g,'DD').replace(/Superfecta/g,'Super').replace(/Trifecta/g,'Tri').replace(/Exacta/g,'Ex')
+     .replace(/Super Hi-5/g,'Hi-5').replace(/\(Races\s*/g,'(').replace(/\)\s+(?=[^\s\/])/g,') / ');
+  return b.split('/').map(function(x){return x.trim();}).filter(function(x){return x;}).join(' · ');}
+function _qsPace(pa){var l=(pa&&(pa.speedLabel||pa.scenario))||'';l=l.replace(/_/g,' ').replace(/^[^A-Za-z]+/,'').split('—')[0].trim();
+  if(/^speed:/i.test(l))return 'Speed';l=l.toLowerCase();if(l==='no clear speed')return 'No clear speed';
+  return l.replace(/(^|\s)([a-z])/g,function(m,a,b){return a+b.toUpperCase();});}
+function _qsK(p){p=parseInt(p,10)||0;return p>=1000000?(p/1000000).toFixed(p%1000000?1:0)+'M':p>=1000?Math.round(p/1000)+'K':String(p);}
+function _qsChip(pp,sz){sz=sz||17;return '<span class="qs-pp" style="width:'+sz+'px;height:'+sz+'px;font-size:'+Math.round(sz*0.6)+'px;background:'+kidPostColor(pp)+';color:'+kidPostTextColor(pp)+'">'+pp+'</span>';}
+function quickSheetHtml(trackTitle,date,raceIndices){
+  var STY={WIRE:'Wire',PRESSER:'Presser',STALKER:'Stalker',CLOSER:'Closer',DEEP:'Deep closer'};
+  var R=[];
+  raceIndices.forEach(function(idx){
+    var race=raceData[idx],res=allSimResults[idx];if(!race||!res)return;
+    var rk=buildRanked(res).filter(function(h){return !h.scratched;});if(!rk.length)return;
+    var ti=null,eng=!!(res.engineDetail&&res.engineDetail[0]&&res.engineDetail[0].src==='engine');
+    try{ti=ticketInfo(res,rk);}catch(e){}
+    var notes=(res.paceAnalysis&&res.paceAnalysis.horseNotes)||[];
+    rk.forEach(function(h){var n=notes[h.idx];h._q=(n&&n.qsp!=null)?(+n.qsp||0):((h.eng&&h.eng.qsp!=null)?(+h.eng.qsp||0):0);});
+    R.push({race:race,res:res,rk:rk,ti:ti,cons:(eng&&ti&&ti.cons)?ti.cons.pp:null,strong:!!(eng&&ti&&ti.strong),longs:_raceLongs(rk)});
+  });
+  if(!R.length)return '';
+  function bbi(r,h){return '<div class="qs-bbi"><b>R'+r.race.race+'</b> '+_qsChip(h.pp,19)+' <b>'+_qsTc(h.name)+'</b>'+(h.odds?' <span class="qs-ml">'+h.odds+'</span>':'')+'</div>';}
+  function find(r,pp){return r.rk.filter(function(h){return h.pp===pp;})[0];}
+  var bs='',bc='',bl='',bw=[];
+  R.forEach(function(r){
+    if(r.cons!=null){var h=find(r,r.cons);if(h){if(r.strong)bs+=bbi(r,h);else bc+=bbi(r,h);}}
+    r.longs.forEach(function(h){bl+=bbi(r,h);});
+    if((r.ti&&r.ti.label==='WIDE OPEN')||r.rk.length>=10)bw.push('R'+r.race.race);
+  });
+  var first=R[0].race.postTime||'';
+  var out='<div class="qs">';
+  out+='<div class="qs-hdr"><div><div class="qs-brand">DOUBLING DOWN SIMULATOR</div><div class="qs-title">QUICK <span>SHEET</span></div></div>'+
+    '<div class="qs-meta"><b>'+trackTitle+'</b><br>'+date+' · '+R.length+' races'+(first?' · First post '+first:'')+'<br>Simulator '+BUILD_VERSION+' · Engine v2.28 · after scratches</div></div>';
+  out+='<div class="qs-bb">'+
+    '<div class="qs-box s"><h3>🔒 STRONG SINGLES</h3>'+(bs||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Fall 2026: won 50%</div></div>'+
+    '<div class="qs-box c"><h3>✅ CONSENSUS SINGLES</h3>'+(bc||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Fall 2026: won 44%</div></div>'+
+    '<div class="qs-box l"><h3>💡 LONGSHOTS</h3>'+(bl||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">ML 8-1+ · 1 in 3 hits the board</div></div>'+
+    '<div class="qs-box w"><h3>⚠ SPREAD</h3><p>Wide open or 10+ starters:<br><b>'+(bw.length?bw.join(' '):'None')+'</b></p></div></div>';
+  out+='<div class="qs-cols">';
+  R.forEach(function(r){
+    var race=r.race,sf=race.surface==='T'?'Turf':race.surface==='D'?'Dirt':race.surface==='A'?'Synth':(race.surface||'');
+    var L=r.rk.filter(function(h){return h._q>0;}).sort(function(a,b){return b._q-a._q;});
+    var hi=L.filter(function(h){return h._q>=5;}).slice(0,4),show=hi.length?hi:L.slice(0,2);
+    var wl=r.ti?r.ti.label:'',wcol={'FOCUSED':'#1d7a46','STANDARD':'#9a7a1a','WIDE OPEN':'#b5532a'}[wl]||'#333';
+    var es=show.length?'<b>'+_qsPace(r.res.paceAnalysis)+'</b> — '+show.map(function(h){return '#'+h.pp+' '+_qsTc(h.name)+' <span class="qs-q">'+h._q+'</span>';}).join(' · '):'<b>No speed</b>';
+    var keys=wl?'<span class="qs-tag w" style="color:'+wcol+';border-color:'+wcol+'">'+wl+'</span>':'';
+    if(r.cons!=null)keys+=r.strong?'<span class="qs-tag s">🔒 STRONG SINGLE #'+r.cons+'</span>':'<span class="qs-tag c">✅ CONSENSUS #'+r.cons+'</span>';
+    r.longs.forEach(function(h){keys+='<span class="qs-tag l">💡 #'+h.pp+' '+(h.odds||'')+'</span>';});
+    if(r.rk.length>=10)keys+='<span class="qs-tag b">⚠ BIG FIELD '+r.rk.length+'</span>';
+    var trs='';
+    r.rk.forEach(function(h,i){
+      var e=h.eng||{},isc=(r.cons===h.pp),tox=TOSS_RE.test(e.flags||''),wk=WORK_RE.test(e.flags||''),lg=_isLong(h);
+      var mk=(isc?(r.strong?'🔒':'✅'):'')+(lg?'💡':'')+(wk?'★':'')+(tox?'<span class="qs-x">✖</span>':'');
+      var cls=(isc?(r.strong?' cs':' cc'):lg?' ls':'')+(i<3?' t':'')+(i===2?' cut':'');
+      trs+='<tr class="'+cls+'"><td>'+_qsChip(h.pp)+'</td><td class="r">'+(h.odds||'—')+'</td><td class="r fp">'+(h.winPct>0?fairOdds(h.winPct):'—')+'</td>'+
+        '<td class="hn">'+_qsTc(h.name)+(mk?' <span class="qs-mk">'+mk+'</span>':'')+'</td><td>'+_qsShort(h.jn)+'</td><td>'+_qsShort(h.tn)+'</td>'+
+        '<td class="r wp">'+Math.round(h.winPct||0)+'%</td><td class="sty">'+(STY[e.bucket]||'—')+'</td></tr>';
+    });
+    out+='<div class="qs-rb'+(r.strong?' s':r.cons!=null?' c':'')+'"><div class="qs-rh"><div class="qs-rbox"><div class="qs-rbn">RACE '+race.race+'</div>'+(race.postTime?'<div class="qs-rbp">Post '+race.postTime+'</div>':'')+'</div>'+
+      '<div class="qs-rinfo"><div class="qs-r1">'+String(race.dist||'').replace(/M$/,' Miles')+' · '+sf+(_raceTypeLabel(race)?' · '+_raceTypeLabel(race):'')+(race.purse?' · $'+_qsK(race.purse):'')+'</div>'+
+      (race.betOpt?'<div class="qs-r2">'+_qsBets(race.betOpt)+'</div>':'')+'<div class="qs-r3">'+es+'</div></div></div>'+
+      (keys?'<div class="qs-keys">'+keys+'</div>':'')+
+      '<table class="qs-ft"><thead><tr><th>#</th><th class="r">ML</th><th class="r">Fair</th><th>Horse</th><th>Jockey</th><th>Trainer</th><th class="r">Win</th><th>Style</th></tr></thead><tbody>'+trs+'</tbody></table></div>';
+  });
+  out+='<div class="qs-foot"><b>Horses in DD model order</b>, top 3 in bold above the line. Fair = the odds our win % says a horse should be; ML above Fair = possible value. Style = expected run style. Speed line = horses with the most early speed points (5+ counts as real speed). 🔒 strong single · ✅ consensus · 💡 longshot · ★ top workout · <span class="qs-x">✖</span> win toss (don\'t use on top). Handicapping aid, not betting advice.</div>';
+  out+='</div></div>';
+  return out;
+}
+var QS_CSS='@page qs{size:letter;margin:0.3in 0.24in}.qs{page:qs;max-width:752px;margin:0 auto;page-break-after:always;break-after:page;font-family:Arial,Helvetica,sans-serif;color:#111}'+
+'.qs,.qs *{font-weight:400 !important}.qs b,.qs h3,.qs .qs-rbn,.qs tr.t td.hn,.qs td.fp,.qs td.wp,.qs .qs-tag,.qs .qs-q,.qs .qs-x,.qs .qs-pp,.qs .qs-r1,.qs th{font-weight:700 !important}.qs .qs-title,.qs .qs-title span{font-weight:900 !important}'+
+'.qs *{box-sizing:border-box}.qs-hdr{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #111;padding-bottom:6px}'+
+'.qs-brand{font-size:11px;letter-spacing:3px;color:#8a6d1e}.qs-title{font-size:26px;letter-spacing:1px;line-height:1}.qs-title span{color:#1d7a46}'+
+'.qs-meta{text-align:right;font-size:12px;line-height:1.35}.qs-meta b{font-size:16px}'+
+'.qs-bb{display:grid;grid-template-columns:1fr 1.2fr 1.35fr .75fr;gap:7px;margin:7px 0 8px}'+
+'.qs-box{border:1.5px solid #111;padding:4px 7px}.qs-box h3{font-size:10.5px;letter-spacing:1.5px;margin:0 0 4px}'+
+'.qs-box.s{background:#e3f4e8;border-color:#1d7a46}.qs-box.s h3{color:#1d7a46}.qs-box.c{background:#f1f8f3;border-color:#52b788}.qs-box.c h3{color:#2a7a4a}'+
+'.qs-box.l{background:#fdf3cf;border-color:#c79a12}.qs-box.l h3{color:#8a6a05}.qs-box.w{background:#fbeee6;border-color:#c0703a}.qs-box.w h3{color:#a0522d}'+
+'.qs-bbi{display:flex;align-items:center;gap:5px;font-size:11.5px;margin:1px 0}.qs-ml{color:#555;font-size:11px}.qs-box.w p{font-size:11px;line-height:1.4;margin:0}'+
+'.qs-pp{display:inline-flex;align-items:center;justify-content:center;border:1px solid #777;border-radius:2px;flex:none}'+
+'.qs-cols{column-count:2;column-gap:14px}.qs-rb{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px;border-top:1px solid #111}'+
+'.qs-rh{display:flex;align-items:stretch}.qs-rbox{background:#111;color:#fff;padding:3px 6px;min-width:66px;display:flex;flex-direction:column;justify-content:center}'+
+'.qs-rbn{font-size:15px;letter-spacing:.5px;line-height:1.05}.qs-rbp{font-size:8.5px}.qs-rinfo{flex:1;background:#ececec;padding:3px 6px;border:1px solid #111;border-left:0}'+
+'.qs-rb.s .qs-rinfo{background:#dcefe2}.qs-rb.c .qs-rinfo{background:#eef6f0}.qs-r1{font-size:9.5px}.qs-r2{font-size:8px;color:#444;font-style:italic}.qs-r3{font-size:10px;margin-top:1px}'+
+'.qs-q{display:inline-block;background:#f2d6c4;font-size:8px;padding:0 3px;border-radius:2px}'+
+'.qs-keys{padding:2px 0 1px}.qs-tag{font-size:9px;padding:0 4px;margin-right:3px;display:inline-block}.qs-tag.s{background:#1d7a46;color:#fff}.qs-tag.c{border:1.2px solid #52b788;color:#1d5c37}.qs-tag.l{background:#f5c542;color:#3a2a05}.qs-tag.w{border:1.2px solid}.qs-tag.b{border:1.2px solid #c0703a;color:#a0522d}'+
+'.qs-ft{width:100%;border-collapse:collapse}.qs-ft th{font-size:7.5px;letter-spacing:.5px;text-align:left;border-bottom:1px solid #111;padding:1px 2px;color:#333}'+
+'.qs-ft td{font-size:9px;padding:1px 2px;border-bottom:1px solid #e2e2e2;white-space:nowrap;vertical-align:middle;font-family:Arial,Helvetica,sans-serif}'+
+'.qs-ft td.hn{max-width:132px;overflow:hidden;text-overflow:ellipsis}.qs-ft tr.t td.hn{font-size:9.5px}.qs-ft .r{text-align:right}.qs-ft td.fp{color:#1d5c37}.qs-ft td.sty{font-size:8.5px;color:#333}'+
+'.qs-ft tr.cut td{border-bottom:1.5px solid #111}.qs-ft tr.cs td{background:#dcefe2}.qs-ft tr.cc td{background:#eaf6ee}.qs-ft tr.ls td{background:#fdf3cf}'+
+'.qs-x{color:#b03a4a}.qs-foot{font-size:8.5px;color:#555;margin-top:4px;line-height:1.45;border-top:1px solid #999;padding-top:3px;break-inside:avoid}'+
+'.qs *{-webkit-print-color-adjust:exact;print-color-adjust:exact}';
 function printAllResults(){
   var trackCode=currentTrack||'';
   var trackTitle=trkName(trackCode);
   var date=raceData[0]&&raceData[0].raceDate?fmtDate(raceData[0].raceDate):new Date().toLocaleDateString();
   var html='';
   var raceIndices=Object.keys(allSimResults).map(Number).sort(function(a,b){return a-b;});
+  try{html+=quickSheetHtml(trackTitle,date,raceIndices);}catch(e){console.warn('quick sheet',e);}
   raceIndices.forEach(function(idx){
     var race=raceData[idx];
     var res=allSimResults[idx];
@@ -9595,6 +9698,7 @@ function printAllResults(){
   win.document.write('.print-pace{background:#f8f8f4;border:1px solid #e0e0d0;padding:8px 12px;margin-bottom:12px;}');
   win.document.write('.print-pace-label{font-size:12px;letter-spacing:1px;font-weight:700;text-transform:uppercase;}');
   win.document.write('.print-pace-desc{font-size:11px;color:#222;margin-top:2px;}');
+  win.document.write(QS_CSS);
   win.document.write('@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}@page{margin:0.5in;size:letter;}}');
   win.document.write('</style></head><body>');
   win.document.write(html);
