@@ -403,7 +403,7 @@ function render(data){
 
   data.tracks.forEach(function(track){
     var sec=document.createElement('div');
-    var nR=(track.races||[]).length,nC=(track.races||[]).filter(function(r){return r.consensus;}).length;
+    var nR=(track.races||[]).length,nC=(track.races||[]).filter(function(r){return r.consensus;}).length,nS=(track.races||[]).filter(function(r){return r.consensus&&r.strongSingle;}).length;
     var saved=_trkGet(track.code);
     var open=saved===null?_single:saved==='1';
     sec.className='track-section'+(open?'':' trk-closed');
@@ -413,7 +413,7 @@ function render(data){
     hdr.innerHTML='<span class="track-badge">'+e(track.code)+'</span>'+
       '<span class="track-name">'+e(track.name)+'</span>'+
       '<span class="trk-chips"><span class="trk-chip">'+nR+' race'+(nR===1?'':'s')+'</span>'+
-      (nC?'<span class="trk-chip cons">&#10003; '+nC+' consensus</span>':'')+
+      (nC?'<span class="trk-chip cons">&#10003; '+nC+' consensus</span>':'')+(nS?'<span class="trk-chip cons">&#128274; '+nS+' strong single'+(nS===1?'':'s')+'</span>':'')+
       '<span class="trk-chip wxg" id="wxg-'+e(track.code)+'" style="display:none"></span></span>'+
       (data.date?'<span class="track-date">'+e(data.date)+'</span>':'')+
       '<span class="trk-chev">&#9660;</span>';
@@ -460,7 +460,7 @@ function buildCard(race,track){
   var h='<div class="rc-hdr" onclick="toggle(\''+id+'\')">'+
     '<span class="rc-num">RACE '+e(race.race)+'</span>'+
     '<div class="rc-info"><div class="rc-track-name">'+e(track.name)+'</div>'+
-    '<div class="rc-meta">'+cond+(race.consensus?'<span class="rc-cons">&#10003; CONSENSUS #'+e(race.consensus)+'</span>':'')+'</div></div>'+
+    '<div class="rc-meta">'+cond+(race.consensus?'<span class="rc-cons">'+(race.strongSingle?'&#128274; STRONG SINGLE #':'&#10003; CONSENSUS #')+e(race.consensus)+'</span>':'')+'</div></div>'+
     '<div class="rc-toggle">&#9660;</div></div>';
 
   h+='<div class="rc-body">';
@@ -470,7 +470,7 @@ function buildCard(race,track){
     '<span style="color:#8cc63f"><b>&#9632;</b> Stalker</span>'+
     '<span style="color:#3ec9a0"><b>&#9632;</b> Closer</span>'+
     '<span style="color:#5b9bd5"><b>&#9632;</b> Deep Closer</span>'+
-    (race.consensus?'<span style="color:#6fe0a8"><b>&#10003;</b> Consensus = our model, our simulator and the morning line all pick the same horse</span>':'')+
+    (race.consensus?'<span style="color:#6fe0a8">'+(race.strongSingle?'<b>&#128274;</b> Strong single = consensus in a tight race with 8 or fewer starters, our strongest single':'<b>&#10003;</b> Consensus = our model, our simulator and the morning line all pick the same horse')+'</span>':'')+
     '<span style="margin-left:auto">1,000 simulations</span>'+
     '</div>';
 
@@ -486,7 +486,7 @@ function buildCard(race,track){
 
   (race.rankings||[]).forEach(function(hr){
     var sc=SC[hr.style]||'',bdg='';
-    if(hr.consensus)bdg+='<span class="badge b-cons">&#10003; Consensus</span>';
+    if(hr.consensus)bdg+='<span class="badge b-cons">'+(hr.strong?'&#128274; Strong Single':'&#10003; Consensus')+'</span>';
     if(hr.value)bdg+='<span class="badge b-value">&#9670; Value</span>';
     if(hr.longshot)bdg+='<span class="badge b-longshot">&#x26A1; Longshot</span>';
     if(hr.debut)bdg+='<span class="badge b-debut">&#9733; Debut</span>';
