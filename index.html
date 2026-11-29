@@ -9262,7 +9262,7 @@ function _printPublicSheet(allTrackResults) {
       var pa = res.paceAnalysis;
       var sf = race.surface === 'T' ? 'Turf' : race.surface === 'D' ? 'Dirt' : (race.surface || '');
       var ranked = buildRanked(res).filter(function(h){ return !h.scratched; });
-      var _cons = null; try { _cons = ticketInfo(res, ranked).cons; } catch(e) {}
+      var _cons = null, _strong = false; try { var _tiP = ticketInfo(res, ranked); _cons = _tiP.cons; _strong = !!_tiP.strong; } catch(e) {}
 
       var valueFlag = false;
       if (ranked.length && race.surface !== 'T') {
@@ -9281,6 +9281,7 @@ function _printPublicSheet(allTrackResults) {
         pace: pa ? (pa.speedLabel || pa.scenario) : '',
         paceDesc: pa ? _pubPaceDesc(pa) : '',
         consensus: _cons ? _cons.pp : null,
+        strongSingle: _strong,   /* v4.30 — consensus is a 🔒 STRONG SINGLE (FOCUSED, 8 or fewer starters) */
         rankings: ranked.map(function(h, ri) {
           var rank = ri + 1;
           var style = h.styleBucket || '';
@@ -9302,7 +9303,8 @@ function _printPublicSheet(allTrackResults) {
             value: (rank === 1 && valueFlag),
             longshot: !!(h.eng && /LONGSHOT ANGLE/.test(h.eng.tp || '')),
             debut: (h.lts === 0),
-            consensus: !!(_cons && _cons.pp === h.pp)
+            consensus: !!(_cons && _cons.pp === h.pp),
+            strong: !!(_strong && _cons && _cons.pp === h.pp)
           };
         }),
         scratched: race.horses.filter(function(h){ return h.scratched; })
