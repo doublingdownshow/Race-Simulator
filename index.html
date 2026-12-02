@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.31';
-var BUILD_STAMP   = '2026-11-29 · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · 🔒 STRONG SINGLE (consensus + FOCUSED + 8 or fewer starters, display only) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.32';
+var BUILD_STAMP   = '2026-12-02 · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + FOCUSED + 8 or fewer starters, display only) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
@@ -7104,7 +7104,7 @@ function parseMain(xml){
   raceData=[];
   races.forEach(function(re){
     var gt=function(t){var el=re.querySelector(':scope > '+t);return el?el.textContent.trim():null;};
-    var race={_el:re,race:gt('race'),dist:gt('dist_disp')||gt('distance'),surface:gt('surface'),purse:gt('purse'),track:gt('track'),raceDate:gt('race_date'),postTime:gt('post_time'),betOpt:gt('bet_opt'),todaysCls:parseFloat(gt('todays_cls'))||0,distNum:parseFloat(gt('distance'))||0,stkorclm:(gt('stkorclm')||'').toUpperCase(),stkClmMd:(gt('stk_clm_md')||'').toUpperCase(),claimAmt:parseFloat(gt('claimamt'))||0,ageRestr:(gt('age_restr')||'').trim(),horses:[]};
+    var race={_el:re,race:gt('race'),dist:gt('dist_disp')||gt('distance'),surface:gt('surface'),purse:gt('purse'),track:gt('track'),raceDate:gt('race_date'),courseId:gt('course_id'),postTime:gt('post_time'),betOpt:gt('bet_opt'),todaysCls:parseFloat(gt('todays_cls'))||0,distNum:parseFloat(gt('distance'))||0,stkorclm:(gt('stkorclm')||'').toUpperCase(),stkClmMd:(gt('stk_clm_md')||'').toUpperCase(),claimAmt:parseFloat(gt('claimamt'))||0,ageRestr:(gt('age_restr')||'').trim(),horses:[]};
     re.querySelectorAll(':scope > horsedata').forEach(function(he){
       var hg=function(t){var el=he.querySelector(':scope > '+t);return el?el.textContent.trim():null;};
       var n=function(v){var f=parseFloat(v);return(!isNaN(f)&&v&&v!=='NA'&&v!==''&&f!==0)?f:null;};
@@ -7477,7 +7477,7 @@ function selectRace(idx){
   _applyOff(r);
   document.getElementById('raceTitle').textContent='Race '+r.race;
   var act=r.horses.filter(function(h){return !h.scratched;}),sc=r.horses.filter(function(h){return h.scratched;});
-  var sf=r.surface==='T'?'mp-turf':'mp-dirt',sl=r.surface==='T'?'TURF':r.surface==='D'?'DIRT':r.surface||'?';
+  var sf=r.surface==='T'?'mp-turf':'mp-dirt',sl=r.surface==='T'?'TURF':_isSynth(r)?'SYNTH':r.surface==='D'?'DIRT':r.surface||'?';
   document.getElementById('raceMeta').innerHTML='<span class="mp mp-d">'+(r.dist||'?')+'</span><span class="mp '+sf+'">'+sl+'</span>'+_raceTypeChip(r)+(r.purse?'<span class="mp mp-n">PURSE $'+parseInt(r.purse).toLocaleString()+'</span>':'')+' <span class="mp mp-n">'+act.length+' ACTIVE</span>'+(sc.length?'<span class="mp mp-sc">✂ '+sc.length+' SCRATCHED</span>':'');
   document.getElementById('raceMeta').innerHTML+=_condBadge(r)+_offTurfBtn(idx,r);
   var sa=document.getElementById('scAlert'),sl2=document.getElementById('scList');
@@ -8740,7 +8740,7 @@ function printKidsSheet(){
     var pa=res.paceAnalysis;
     var ranked=buildRanked(res);
     var fieldSize=ranked.length;
-    var sf=race.surface==='T'?'on the grass':race.surface==='D'?'on the dirt':'';
+    var sf=race.surface==='T'?'on the grass':_isSynth(race)?'on the synthetic':race.surface==='D'?'on the dirt':'';
 
     html+='<div class="kid-race">';
     html+='<div class="kid-head">';
@@ -9003,7 +9003,7 @@ function printYoungSheet(){
     var ranked=buildRanked(res);
     var rng=yhFigRange(ranked);
     var distLbl=race.dist||'this distance';
-    var sf=race.surface==='T'?'Turf':race.surface==='D'?'Dirt':(race.surface||'');
+    var sf=_surfWord(race);
     var purse=race.purse?('$'+String(race.purse).replace(/[^0-9]/g,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')):'';
 
     html+='<div class="yh-sheet">';
@@ -9260,7 +9260,7 @@ function _printPublicSheet(allTrackResults) {
       var race = t.raceData[idx], res = t.sims[idx];
       if (!race || !res) return;
       var pa = res.paceAnalysis;
-      var sf = race.surface === 'T' ? 'Turf' : race.surface === 'D' ? 'Dirt' : (race.surface || '');
+      var sf = _surfWord(race);
       var ranked = buildRanked(res).filter(function(h){ return !h.scratched; });
       var _cons = null, _strong = false; try { var _tiP = ticketInfo(res, ranked); _cons = _tiP.cons; _strong = !!_tiP.strong; } catch(e) {}
 
@@ -9518,7 +9518,7 @@ function quickSheetHtml(trackTitle,date,raceIndices){
     '<div class="qs-box w"><h3>⚠ SPREAD</h3><p>Wide open or 10+ starters:<br><b>'+(bw.length?bw.join(' '):'None')+'</b></p></div></div>';
   out+='<div class="qs-cols">';
   R.forEach(function(r){
-    var race=r.race,sf=race.surface==='T'?'Turf':race.surface==='D'?'Dirt':race.surface==='A'?'Synth':(race.surface||'');
+    var race=r.race,sf=_surfWord(race);
     var L=r.rk.filter(function(h){return h._q>0;}).sort(function(a,b){return b._q-a._q;});
     var hi=L.filter(function(h){return h._q>=5;}).slice(0,4),show=hi.length?hi:L.slice(0,2);
     var wl=r.ti?r.ti.label:'',wcol={'FOCUSED':'#1d7a46','STANDARD':'#9a7a1a','WIDE OPEN':'#b5532a'}[wl]||'#333';
@@ -9536,7 +9536,7 @@ function quickSheetHtml(trackTitle,date,raceIndices){
         '<td class="hn">'+_qsTc(h.name)+(mk?' <span class="qs-mk">'+mk+'</span>':'')+'</td><td>'+_qsShort(h.jn)+'</td><td>'+_qsShort(h.tn)+'</td>'+
         '<td class="r wp">'+Math.round(h.winPct||0)+'%</td><td class="sty">'+(STY[e.bucket]||'—')+'</td></tr>';
     });
-    var sk=race.surface==='T'?' t':race.surface==='A'?' a':' d';
+    var sk=race.surface==='T'?' t':_isSynth(race)?' a':' d';
     out+='<div class="qs-rb'+(r.strong?' s':r.cons!=null?' c':'')+'"><div class="qs-rh"><div class="qs-rbox'+sk+'"><div class="qs-rbn">RACE '+race.race+'</div>'+(race.postTime?'<div class="qs-rbp">Post '+race.postTime+'</div>':'')+'</div>'+
       '<div class="qs-rinfo"><div class="qs-r1">'+String(race.dist||'').replace(/M$/,' Miles')+' · '+sf+(_raceTypeLabel(race)?' · '+_raceTypeLabel(race):'')+(race.purse?' · $'+_qsK(race.purse):'')+'</div>'+
       (race.betOpt?'<div class="qs-r2">'+_qsBets(race.betOpt)+'</div>':'')+'<div class="qs-r3">'+es+'</div></div></div>'+
@@ -9588,7 +9588,7 @@ function printAllResults(){
     var ranked=buildRanked(res);
     var sep=separationBadge(ranked.map(function(h){return h.score;}));
 
-    var sf=race.surface==='T'?'Turf':race.surface==='D'?'Dirt':race.surface||'';
+    var sf=_surfWord(race);
     html+='<div class="print-race-page">';
     html+='<div class="print-header">';
     html+='<div><div class="print-title">Race '+race.race+' — '+trackTitle+'</div>';
@@ -9982,6 +9982,10 @@ var _offMem=null;
 function _offMap(){if(_offMem)return _offMem;try{_offMem=JSON.parse(localStorage.getItem(OFFTURF_LS)||'{}');}catch(e){_offMem={};}return _offMem;}
 function _offSave(m){_offMem=m;try{localStorage.setItem(OFFTURF_LS,JSON.stringify(m));}catch(e){}}
 function _offKey(r){return (r.track||'').trim()+'|'+(r.raceDate||'')+'|'+r.race;}
+/* v4.32 SYNTHETIC DISPLAY: Equibase codes all-weather races as surface D + course_id E. Display only —
+   the model still sees surface D (model treatment of synthetic is under test, row 42). */
+function _isSynth(r){return !!r&&r.surface!=='T'&&((r.courseId==='E')||r.surface==='A'||(r.offTurf&&/all weather/i.test(r.courseTo||'')));}
+function _surfWord(r){return !r?'':r.surface==='T'?'Turf':_isSynth(r)?'Synth':r.surface==='D'?'Dirt':(r.surface||'');}
 function _offAuto(r){return !!((r.courseTo&&!/turf/i.test(r.courseTo))||(r.horses&&r.horses.some(function(h){return h.scratched&&/off.?turf/i.test(h.scratchReason||'');})));}
 function _isOff(r){
   if(!r)return false;
