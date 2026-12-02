@@ -9303,7 +9303,6 @@ function _printPublicSheet(allTrackResults) {
             value: (rank === 1 && valueFlag),
             longshot: !!(h.eng && /LONGSHOT ANGLE/.test(h.eng.tp || '')),
             toss: !!(h.eng && TOSS_RE.test(h.eng.flags || '')),
-            _dbgFlags: h.eng ? (h.eng.flags || '(empty)') : '(no eng)',
             debut: (h.lts === 0),
             consensus: !!(_cons && _cons.pp === h.pp),
             strong: !!(_strong && _cons && _cons.pp === h.pp)
