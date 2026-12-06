@@ -3285,7 +3285,7 @@ function processRace_(race, fileName, scratchSet, paceRows, rawRows, abcRows, na
       } else if (best._cScore >= 4 && bestOdds >= 3 && bestAbc === 'A') {
         best.TournPick = '⭐ A-HORSE';
       } else if (bestOdds >= 9) {
-        best.TournPick = '💡 LONGSHOT ANGLE';
+        best.TournPick = '◆ LONGSHOT ANGLE';
       } else if (bestAbc === 'A') {
         best.TournPick = '⭐ A-HORSE';
       }
@@ -3341,14 +3341,14 @@ function processRace_(race, fileName, scratchSet, paceRows, rawRows, abcRows, na
         break;
       }
       if (hasSingleInRace && secondOdds >= 8 && second._cScore >= 4) {
-        second.TournPick = '💡 LONGSHOT ANGLE';
+        second.TournPick = '◆ LONGSHOT ANGLE';
         break;
       }
       if (!hasSingleInRace && secondOdds >= 8 &&
           scoreDiff <= 2 && second._cScore >= 5 &&
           ((second.ValueTier || '').includes('PRIME') ||
            (second.ValueTier || '').includes('VALUE'))) {
-        second.TournPick = '💡 LONGSHOT ANGLE';
+        second.TournPick = '◆ LONGSHOT ANGLE';
         break;
       }
       // BOUNCE-BACK flag is informational only — does not earn a tourney pick on its own.
@@ -4506,7 +4506,7 @@ function generateDailyPicksDoc(includeArticle) {
     '✅ TOURNEY PICK',
     '🏇 L-PACE ANGLE',
     '🔍 RANK-3 WATCH',
-    '💡 LONGSHOT ANGLE',
+    '◆ LONGSHOT ANGLE',
     '⭐ A-HORSE',
     '⚠️ FADE FAVORITE',
   ];
@@ -4545,12 +4545,12 @@ function generateDailyPicksDoc(includeArticle) {
         // bet is already computed in the annotate loop above
         if (match.bet) {
           bestBetHorse = match;
-        } else if (tier !== '💡 LONGSHOT ANGLE' && tier !== '🔍 RANK-3 WATCH') {
+        } else if (tier !== '◆ LONGSHOT ANGLE' && tier !== '🔍 RANK-3 WATCH') {
           // Even zero-Kelly tourney picks (e.g. chalk PRIME) — show with SKIP note
           bestBetHorse = match;
         }
       } else if (bestBetHorse && !supportHorse && match.bet &&
-                 (tier === '💡 LONGSHOT ANGLE' || tier === '🔍 RANK-3 WATCH')) {
+                 (tier === '◆ LONGSHOT ANGLE' || tier === '🔍 RANK-3 WATCH')) {
         supportHorse = match;
       }
     }
@@ -4664,7 +4664,7 @@ function generateDailyPicksDoc(includeArticle) {
     ['PRIME',            '🎯 PRIME TOURNEY PICK — strongest signal, high Kelly edge at a price'],
     ['PLAY',             '✅ TOURNEY PICK — solid play, positive Kelly confirmed'],
     ['L-PACE',           '🏇 L-PACE ANGLE — Equibase L symbol + top-half pace rank, underpriced'],
-    ['ANGLE',            '💡 LONGSHOT ANGLE — exotic play, use in exacta/trifecta underneath'],
+    ['ANGLE',            '◆ LONGSHOT ANGLE — exotic play, use in exacta/trifecta underneath'],
     ['R3',               '🔍 RANK-3 WATCH — close score gap, market underpricing, positive flag'],
     ['FILL',             '⭐ A-HORSE — key horse, use on all tickets, no standalone bet'],
     ['FADE',             '⚠️ FADE FAVORITE — bet against, short price with negative signals'],
@@ -5361,7 +5361,7 @@ function buildTourneySheet() {
   const PICK_TIERS = [
     '🎯 PRIME TOURNEY PICK',
     '✅ TOURNEY PICK',
-    '💡 LONGSHOT ANGLE',
+    '◆ LONGSHOT ANGLE',
     '🏇 L-PACE ANGLE',
     '🔍 RANK-3 WATCH',
     '⭐ A-HORSE',
@@ -5370,7 +5370,7 @@ function buildTourneySheet() {
   const TIER_COLORS = {
     '🎯 PRIME TOURNEY PICK': { bg: '#1b5e20', fg: '#ffffff' },
     '✅ TOURNEY PICK':        { bg: '#2e7d32', fg: '#ffffff' },
-    '💡 LONGSHOT ANGLE':      { bg: '#e65100', fg: '#ffffff' },
+    '◆ LONGSHOT ANGLE':      { bg: '#e65100', fg: '#ffffff' },
     '🏇 L-PACE ANGLE':        { bg: '#1565c0', fg: '#ffffff' },
     '🔍 RANK-3 WATCH':        { bg: '#6a1b9a', fg: '#ffffff' },
     '⭐ A-HORSE':      { bg: '#1565c0', fg: '#ffffff' },
@@ -8495,7 +8495,7 @@ function engineFlagHtml(d){
   if(!d)return '';
   if(d.src==='engine'){
     var tg=pickTags(d,4),all=String(d.flags||'').split(/\s{2,}/).map(function(s){return s.trim();}).filter(Boolean);
-    var html=(/LONGSHOT ANGLE/.test(d.tp||'')?'<span class="eng-flag" style="background:#3a2a05;border:1px solid #d4a017;color:#f5c542;font-weight:700" title="Engine tourney tag: longshot angle (morning line 8-1 or more with a strong angle score). Oct 22–Nov 14 2026, graded on the full field: 198 picks that ran, 19 won (9.6%), top 3 32%; $2 win ROI 0% with every winner included (−20% without the two biggest). A price/exotics angle, not a win bet.">💡 LONGSHOT</span>':'')+tg.map(function(t){return (WORK_RE.test(t.full)?'<span class="eng-flag" style="background:#12502c;border:1px solid #52b788;color:#fff;font-weight:700" title="ELITE WORK — '+t.full.replace(/"/g,'&quot;')+'. TOP WORK = ranked in the top 10% of 10+ works in the last 30 days (raises win % ×1.15–2.0, v4.20). WRK-ELITE = elite debut work: won 21-22% on fall 2026 and 2023, more than the site % said.">★ '+t.txt+'</span>':TOSS_RE.test(t.full)?'<span class="eng-flag" style="background:#7a1020;border:1px solid #ff5c6e;color:#fff;font-weight:700" title="WIN TOSS — '+t.full.replace(/"/g,'&quot;')+'. Tested Nov 22–28 2026 (354 horses): won 16 vs 24.6 expected from the final odds (about a third less), but finished top 3 right at the odds (72 vs 70.3). Don\'t use on top; keep for 2nd–4th in exotics.">✖ WIN TOSS · '+t.txt+'</span>':'<span class="eng-flag '+(t.neg?'ef-neg':'ef-pos')+'" title="'+t.full.replace(/"/g,'&quot;')+'">'+t.txt+'</span>');}).join('');
+    var html=(/LONGSHOT ANGLE/.test(d.tp||'')?'<span class="eng-flag" style="background:#3a2a05;border:1px solid #d4a017;color:#f5c542;font-weight:700" title="Engine tourney tag: longshot angle (morning line 8-1 or more with a strong angle score). Oct 22–Nov 14 2026, graded on the full field: 198 picks that ran, 19 won (9.6%), top 3 32%; $2 win ROI 0% with every winner included (−20% without the two biggest). A price/exotics angle, not a win bet.">◆ LONGSHOT</span>':'')+tg.map(function(t){return (WORK_RE.test(t.full)?'<span class="eng-flag" style="background:#12502c;border:1px solid #52b788;color:#fff;font-weight:700" title="ELITE WORK — '+t.full.replace(/"/g,'&quot;')+'. TOP WORK = ranked in the top 10% of 10+ works in the last 30 days (raises win % ×1.15–2.0, v4.20). WRK-ELITE = elite debut work: won 21-22% on fall 2026 and 2023, more than the site % said.">★ '+t.txt+'</span>':TOSS_RE.test(t.full)?'<span class="eng-flag" style="background:#7a1020;border:1px solid #ff5c6e;color:#fff;font-weight:700" title="WIN TOSS — '+t.full.replace(/"/g,'&quot;')+'. Tested Nov 22–28 2026 (354 horses): won 16 vs 24.6 expected from the final odds (about a third less), but finished top 3 right at the odds (72 vs 70.3). Don\'t use on top; keep for 2nd–4th in exotics.">✖ WIN TOSS · '+t.txt+'</span>':'<span class="eng-flag '+(t.neg?'ef-neg':'ef-pos')+'" title="'+t.full.replace(/"/g,'&quot;')+'">'+t.txt+'</span>');}).join('');
     if(all.length>tg.length)html+='<span class="eng-flag ef-inf" style="opacity:.6" title="'+all.join(' · ').replace(/"/g,'&quot;')+'">+'+(all.length-tg.length)+'</span>';
     return html;
   }
@@ -9447,7 +9447,7 @@ function printCardsHtml(ranked,race,consPP,strongS){
     var vf=false;if(i===0&&race.surface!=='T'){var imp=oddsToProb(h.odds)*100;if(favH&&favH.pp!==h.pp&&imp>0&&h.winPct>=2*imp)vf=true;}
     var tags=pickTags(e,4).map(function(t){return '<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid '+(t.neg?'#c05060':'#3a8a5a')+';color:'+(t.neg?'#b03a4a':'#2a7a4a')+';padding:0 3px;margin-right:2px;font-size:8.5px'+(TOSS_RE.test(t.full)?';background:#b03a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':WORK_RE.test(t.full)?';background:#2a7a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':'')+'">'+(TOSS_RE.test(t.full)?'✖ WIN TOSS · ':WORK_RE.test(t.full)?'★ ':'')+t.txt+'</span>';}).join('');
     if(consPP!=null&&h.pp===consPP)tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #2a7a4a;color:#1d5c37;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px">'+(strongS?'🔒 STRONG SINGLE':'✅ CONSENSUS')+'</span>'+tags;
-    if(_isLong(h))tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #b08a10;background:#f5c542;color:#3a2a05;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact">💡 LONGSHOT</span>'+tags;
+    if(_isLong(h))tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #b08a10;background:#f5c542;color:#3a2a05;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact">◆ LONGSHOT</span>'+tags;
     if(h.lts===0&&h.fts)tags='<span style="border:1px solid #7a40c0;color:#7a40c0;padding:0 4px;margin-right:3px;font-size:9px">'+h.fts.flag+'</span>'+tags;
     var days=e.days?(+e.days>=90?box(e.days,'#c03040'):e.days):'—';
     var ac=h.avgcls>0?(h.avgcls===cMax?box(h.avgcls,'#2a8a4a'):h.avgcls===cMin?box(h.avgcls,'#c03040'):h.avgcls):'—';
@@ -9516,7 +9516,7 @@ function quickSheetHtml(trackTitle,date,raceIndices){
   out+='<div class="qs-bb">'+
     '<div class="qs-box s"><h3>🔒 STRONG SINGLES</h3>'+(bs||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Fall 2026: won 50%</div></div>'+
     '<div class="qs-box c"><h3>✅ CONSENSUS SINGLES</h3>'+(bc||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Fall 2026: won 44%</div></div>'+
-    '<div class="qs-box l"><h3>💡 LONGSHOTS</h3>'+(bl||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">ML 8-1+ · 1 in 3 hits the board</div></div>'+
+    '<div class="qs-box l"><h3>◆ LONGSHOTS</h3>'+(bl||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">ML 8-1+ · 1 in 3 hits the board</div></div>'+
     '<div class="qs-box w"><h3>⚠ SPREAD</h3><p>Wide open or 10+ starters:<br><b>'+(bw.length?bw.join(' '):'None')+'</b></p></div></div>';
   out+='<div class="qs-cols">';
   R.forEach(function(r){
@@ -9527,12 +9527,12 @@ function quickSheetHtml(trackTitle,date,raceIndices){
     var es=show.length?'<b>'+_qsPace(r.res.paceAnalysis)+'</b> — '+show.map(function(h){return '#'+h.pp+' '+_qsTc(h.name)+' <span class="qs-q">'+h._q+'</span>';}).join(' · '):'<b>No speed</b>';
     var keys=wl?'<span class="qs-tag w" style="color:'+wcol+';border-color:'+wcol+'">'+wl+'</span>':'';
     if(r.cons!=null)keys+=r.strong?'<span class="qs-tag s">🔒 STRONG SINGLE #'+r.cons+'</span>':'<span class="qs-tag c">✅ CONSENSUS #'+r.cons+'</span>';
-    r.longs.forEach(function(h){keys+='<span class="qs-tag l">💡 #'+h.pp+' '+(h.odds||'')+'</span>';});
+    r.longs.forEach(function(h){keys+='<span class="qs-tag l">◆ #'+h.pp+' '+(h.odds||'')+'</span>';});
     if(r.rk.length>=10)keys+='<span class="qs-tag b">⚠ BIG FIELD '+r.rk.length+'</span>';
     var trs='';
     r.rk.forEach(function(h,i){
       var e=h.eng||{},isc=(r.cons===h.pp),tox=TOSS_RE.test(e.flags||''),wk=WORK_RE.test(e.flags||''),lg=_isLong(h);
-      var mk=(isc?(r.strong?'🔒':'✅'):'')+(lg?'💡':'')+(wk?'★':'')+(tox?'<span class="qs-x">✖</span>':'');
+      var mk=(isc?(r.strong?'🔒':'✅'):'')+(lg?'◆':'')+(wk?'★':'')+(tox?'<span class="qs-x">✖</span>':'');
       var cls=(isc?(r.strong?' cs':' cc'):lg?' ls':'')+(i<3?' t':'')+(i===2?' cut':'');
       trs+='<tr class="'+cls+'"><td>'+_qsChip(h.pp)+'</td><td class="r">'+(h.odds||'—')+'</td><td class="r fp">'+(h.winPct>0?fairOdds(h.winPct):'—')+'</td>'+
         '<td class="hn">'+_qsTc(h.name)+(mk?' <span class="qs-mk">'+mk+'</span>':'')+'</td><td>'+_qsShort(h.jn)+'</td><td>'+_qsShort(h.tn)+'</td>'+
@@ -9545,7 +9545,7 @@ function quickSheetHtml(trackTitle,date,raceIndices){
       (keys?'<div class="qs-keys">'+keys+'</div>':'')+
       '<table class="qs-ft"><thead><tr><th>#</th><th class="r">ML</th><th class="r">Fair</th><th>Horse</th><th>Jockey</th><th>Trainer</th><th class="r">Win</th><th>Style</th></tr></thead><tbody>'+trs+'</tbody></table></div>';
   });
-  out+='<div class="qs-foot"><b>Horses in DD model order</b>, top 3 in bold above the line. Fair = the odds our win % says a horse should be; ML above Fair = possible value. Style = expected run style. Speed line = horses with the most early speed points (5+ counts as real speed). 🔒 strong single · ✅ consensus · 💡 longshot · ★ top workout · <span class="qs-x">✖</span> win toss (don\'t use on top). Handicapping aid, not betting advice.</div>';
+  out+='<div class="qs-foot"><b>Horses in DD model order</b>, top 3 in bold above the line. Fair = the odds our win % says a horse should be; ML above Fair = possible value. Style = expected run style. Speed line = horses with the most early speed points (5+ counts as real speed). 🔒 strong single · ✅ consensus · ◆ longshot · ★ top workout · <span class="qs-x">✖</span> win toss (don\'t use on top). Handicapping aid, not betting advice.</div>';
   out+='</div></div>';
   return out;
 }
