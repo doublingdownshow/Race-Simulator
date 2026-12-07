@@ -7130,7 +7130,7 @@ function parseMain(xml){
          DIST_SURF line for today's distance+surface. Read independently of the
          TDS_TYPES block below, which feeds the `tds` scoring factor and is
          deliberately left untouched. Nothing here reaches the engine. --- */
-      var ltPlc=0,ltShw=0,ltErn=0,dsS=0,dsW=0,dsP=0,dsH=0,dsErn=0,tdS=0,tdW=0,tdP=0,tdH=0;
+      var ltPlc=0,ltShw=0,ltErn=0,dsS=0,dsW=0,dsP=0,dsH=0,dsErn=0,tdS=0,tdW=0,tdP=0,tdH=0,tsS=0,tsW=0;
       /* AT_TRKDSTD / AT_TRKDSTT = today's TRACK + distance + surface. Verified a
          clean subset of DIST_SURF and AT_TRK on real cards. Not AT_TRK_CRS: its
          "course" means the surface configuration, not the exact distance, so it
@@ -7138,11 +7138,12 @@ function parseMain(xml){
       var _tdKey=(race.surface||'').toUpperCase()==='T'?'AT_TRKDSTT':'AT_TRKDSTD';
       he.querySelectorAll(':scope > stats_data > stat').forEach(function(s){
         var ty=s.getAttribute('type');
-        if(ty!=='LIFETIME'&&ty!=='DIST_SURF'&&ty!==_tdKey)return;
+        if(ty!=='LIFETIME'&&ty!=='DIST_SURF'&&ty!==_tdKey&&ty!=='AT_TRKSURF')return;
         var gi=function(t){var e=s.querySelector(t);return e?(parseInt(e.textContent)||0):0;};
         var gf=function(t){var e=s.querySelector(t);return e?(parseFloat(e.textContent)||0):0;};
         if(ty==='LIFETIME'){ltPlc=gi('places');ltShw=gi('shows');ltErn=gf('earnings');}
         else if(ty===_tdKey){tdS=gi('starts');tdW=gi('wins');tdP=gi('places');tdH=gi('shows');}
+        else if(ty==='AT_TRKSURF'){tsS=gi('starts');tsW=gi('wins');}   /* today's track + surface, any distance */
         else{dsS=gi('starts');dsW=gi('wins');dsP=gi('places');dsH=gi('shows');dsErn=gf('earnings');}
       });
       var tdsW=0,tdsS=0;
@@ -7231,7 +7232,7 @@ function parseMain(xml){
         ltw:ltw,lts:lts,tdsW:tdsW,tdsS:tdsS,
         ltPlc:ltPlc,ltShw:ltShw,ltErn:ltErn,
         dsS:dsS,dsW:dsW,dsP:dsP,dsH:dsH,dsErn:dsErn,
-        tdS:tdS,tdW:tdW,tdP:tdP,tdH:tdH,
+        tdS:tdS,tdW:tdW,tdP:tdP,tdH:tdH,tsS:tsS,tsW:tsW,
         commPos:commPos,commNeg:commNeg,commScore:commScore,commText:comm,
         sireName:sireName,studFee:studFee,
         sireFTSW:sireFTSW,sireFTSS:sireFTSS,
@@ -9449,14 +9450,14 @@ function _rec(st,w,p,sh){
 function _printFigs(h,race){
   var e=h.eng||{},deb=(h.lts===0),last=deb?0:(+e.lastSpd||0),avg=deb?0:(+e.avg4||0);
   function r(l,v){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px"><span style="font-size:8px;letter-spacing:.3px;color:#444">'+l+'</span><span style="font-size:13px;font-weight:700">'+(v>0?Math.round(v):'—')+'</span></div>';}
-  /* hi = has WON at today's track AND distance AND surface (AT_TRKDSTD/T).
-     Highlighted rather than given its own line: the record itself is only
-     present for about a quarter of horses, but the win is the part worth
-     seeing at a glance. */
-  function r2(l,v,hi){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;line-height:1.15'+(hi?';background:#bfe8cc;margin:1px -3px 0 -5px;padding:0 3px 0 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact':'')+'"><span style="font-size:7.5px;letter-spacing:.2px;color:#444;white-space:nowrap">'+l+(hi?' \u2714':'')+'</span><span style="font-size:10.5px;font-weight:700;white-space:nowrap">'+v+'</span></div>';}
+  /* Two tiers on the trip line:
+       green          = has WON at today's track on today's surface, any distance (AT_TRKSURF)
+       green + check  = that win was also at today's distance (AT_TRKDSTD/T)
+     The check set nests inside the green set, so a check never appears alone. */
+  function r2(l,v,hi,ck){return '<div style="display:flex;justify-content:space-between;align-items:baseline;gap:4px;line-height:1.15'+(hi?';background:#bfe8cc;margin:1px -3px 0 -5px;padding:0 3px 0 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact':'')+'"><span style="font-size:7.5px;letter-spacing:.2px;color:#444;white-space:nowrap">'+l+(ck?' \u2714':'')+'</span><span style="font-size:10.5px;font-weight:700;white-space:nowrap">'+v+'</span></div>';}
   return '<div style="border-left:1px solid #c8c8b8;padding-left:6px;line-height:1.3">'+r('LAST',last)+r('AVG 4',avg)+
     r2('LIFE',_rec(h.lts,h.ltw,h.ltPlc,h.ltShw))+
-    r2(_tripLbl(race),_rec(h.dsS,h.dsW,h.dsP,h.dsH),h.tdW>0)+'</div>';
+    r2(_tripLbl(race),_rec(h.dsS,h.dsW,h.dsP,h.dsH),h.tsW>0,h.tdW>0)+'</div>';
 }
 function printCardsHtml(ranked,race,consPP,strongS){
   var act=ranked.filter(function(h){return !h.scratched;});
