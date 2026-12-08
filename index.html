@@ -6847,7 +6847,7 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.32';
+var BUILD_VERSION = 'v4.33';
 var BUILD_STAMP   = '2026-12-02 · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + FOCUSED + 8 or fewer starters, display only) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
@@ -8075,6 +8075,10 @@ var SCENARIO_COLOR_V3={HOT_PACE:'#c05030',LONE_SPEED:'#30a060',CONTESTED_SPEED:'
    confirmed on 102 Oct/Nov races (log-loss best at 16-20).
    ═══════════════════════════════════════════════════════════════════════ */
 var ML_BLEND_ON=true;
+/* v4.33 — ML_EXP: morning-line weight in the win % blend, 0.5 → 0.9 (test M2, fixed Nov 21). Site underrated ML favourites
+   ~20% and overrated 20-1+ ML horses ~2×. Checked Dec 8: fall 2026 real files log-loss t +3.55 (favs 427 won vs 349 → 431
+   expected); GP 2023 t +5.73; 2023 multi t +8.97. Replaces row 40 (halving 20-1+), which it absorbs. Calibration, not a betting edge. */
+var ML_EXP=0.9;
 var VALUE_SHOW=false;   /* v4.25 — VALUE / PRIME_VALUE flags hidden (claude/flag_impact_20261121.md) */
 var TOSS_RE=/CLASS_BELOW_FIELD|CLASS_CONCERN|LAYOFF CONCERN/i;   /* v4.30 — relabelled WIN TOSS (Colin, Nov 29): toss test row 32 — wins below the tote, top 3 at the tote */
 var WORK_RE=/TOP WORK|WRK-ELITE/i;   /* v4.26 green work chips */   /* v4.25 toss flags */
@@ -8295,7 +8299,7 @@ function simRace(raceIdx, cb){
     horses.forEach(function(h,i){_ws+=weights[i];var q=(h.odds&&String(h.odds).indexOf('/')>0)?oddsToProb(h.odds):null;_mlp.push(q);if(q){_mlS+=q;_mlN++;}});
     var _mlAvg=_mlN?_mlS/_mlN:0.1;
     horses.forEach(function(h,i){var d=engineDetail[i];d.wEng=_ws>0?weights[i]/_ws:0;var q=_mlp[i]||_mlAvg;d.mlp=q;
-      weights[i]=(_ws>0&&weights[i]>0)?Math.pow(weights[i]/_ws,0.75)*Math.pow(q,0.5):weights[i];});
+      weights[i]=(_ws>0&&weights[i]>0)?Math.pow(weights[i]/_ws,0.75)*Math.pow(q,ML_EXP):weights[i];});
     /* v4.13 — T-CLO: closers (engine early-speed points 0–2) win less often than the blend says
        (fall 198 won vs 229.3 expected; June holdout 20 vs 27.2). Their weight × CLOSER_ADJ; the field
        renormalises when win % is computed. Engine score and card score are unchanged. */
@@ -9759,12 +9763,14 @@ function ticketInfo(res,ranked){
     var m=g.match(/^([ABC])\s*\((.*)\)\s*$/);
     return {h:h,p:tot>0?res.weights[h.idx]/tot:0,tier:m?m[1]:'',reason:m?m[2]:''};
   });
-  var cum=0,k50=0,k65=0,k80=0;
-  rows.forEach(function(r,j){cum+=r.p;if(!k50&&cum>=0.5)k50=j+1;if(!k65&&cum>=0.65)k65=j+1;if(!k80&&cum>=0.8)k80=j+1;});
-  if(!k50)k50=rows.length;if(!k65)k65=rows.length;if(!k80)k80=rows.length;
+  var cum=0,k50=0,k65=0,k70=0,k80=0;
+  rows.forEach(function(r,j){cum+=r.p;if(!k50&&cum>=0.5)k50=j+1;if(!k65&&cum>=0.65)k65=j+1;if(!k70&&cum>=0.7)k70=j+1;if(!k80&&cum>=0.8)k80=j+1;});
+  if(!k50)k50=rows.length;if(!k65)k65=rows.length;if(!k70)k70=rows.length;if(!k80)k80=rows.length;
   /* thresholds from 202 test races: FOCUSED (<=3 horses to 65%) 25% of races, top 3 caught the winner 71%;
      STANDARD (4-5) 62% of races, 61%; WIDE OPEN (6+) 12% of races, 32% */
-  var label=k65<=3?'FOCUSED':k65<=5?'STANDARD':'WIDE OPEN';
+  /* v4.33 — label counts to 70% (was 65%): the ML_EXP change tightens win %, and at 65% WIDE OPEN fell from 7% to 4% of races.
+     At 70% the split matches v4.32 (fall 39/52/9%, GP 39/54/7%) with the same hit rates. The k65 display line is unchanged. */
+  var label=k70<=3?'FOCUSED':k70<=5?'STANDARD':'WIDE OPEN';
   var col=label==='FOCUSED'?'var(--green-b)':label==='STANDARD'?'var(--gold)':'#d0803a';
   var note=label==='FOCUSED'?'In races like this the model\'s top 3 caught the winner 71% of the time (51 test races).':label==='STANDARD'?'Most races land here. The model\'s top 3 caught the winner 61% of the time (126 test races).':'Rare (about 1 race in 8). The model\'s top 3 caught the winner only 32% of the time (25 test races) — go wide or pass.';
   var rl=(ranked[0]&&ranked[0].eng&&ranked[0].eng.raceLabel)||'';
