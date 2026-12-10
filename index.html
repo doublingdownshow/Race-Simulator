@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.33';
-var BUILD_STAMP   = '2026-12-02 · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + FOCUSED + 8 or fewer starters, display only) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.34';
+var BUILD_STAMP   = '2026-12-09 · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
@@ -9294,7 +9294,7 @@ function _printPublicSheet(allTrackResults) {
         pace: pa ? (pa.speedLabel || pa.scenario) : '',
         paceDesc: pa ? _pubPaceDesc(pa) : '',
         consensus: _cons ? _cons.pp : null,
-        strongSingle: _strong,   /* v4.30 — consensus is a 🔒 STRONG SINGLE (FOCUSED, 8 or fewer starters) */
+        strongSingle: _strong,   /* v4.34 — consensus is a 🔒 STRONG SINGLE (2-horse race k70<=2, 8 or fewer starters) */
         rankings: ranked.map(function(h, ri) {
           var rank = ri + 1;
           var style = h.styleBucket || '';
@@ -9546,7 +9546,7 @@ function quickSheetHtml(trackTitle,date,raceIndices){
   out+='<div class="qs-hdr"><div><div class="qs-brand">DOUBLING DOWN SIMULATOR</div><div class="qs-title">QUICK <span>SHEET</span></div></div>'+
     '<div class="qs-meta"><b>'+trackTitle+'</b><br>'+date+' · '+R.length+' races'+(first?' · First post '+first:'')+'<br>Simulator '+BUILD_VERSION+' · Engine v2.28 · after scratches</div></div>';
   out+='<div class="qs-bb">'+
-    '<div class="qs-box s"><h3>🔒 STRONG SINGLES</h3>'+(bs||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Fall 2026: won 50%</div></div>'+
+    '<div class="qs-box s"><h3>🔒 STRONG SINGLES</h3>'+(bs||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Replays: won 56%</div></div>'+
     '<div class="qs-box c"><h3>✅ CONSENSUS SINGLES</h3>'+(bc||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Fall 2026: won 44%</div></div>'+
     '<div class="qs-box l"><h3>💎 LONGSHOTS</h3>'+(bl||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">ML 8-1+ · 1 in 3 hits the board</div></div>'+
     '<div class="qs-box w"><h3>⚠ SPREAD</h3><p>Wide open or 10+ starters:<br><b>'+(bw.length?bw.join(' '):'None')+'</b></p></div></div>';
@@ -9784,7 +9784,8 @@ function ticketInfo(res,ranked){
     if(sTop===eTop&&mTop===eTop&&!mTie&&sBest>0)cons=eTop;
   }
   /* v4.30 STRONG SINGLE (🔒): consensus + 8 or fewer starters + FOCUSED. Fall 2026: 87 of 173 won (50.3%) vs 44% all consensus; 2023 (FG TAM CD SAR): 44.2% vs 32.6% other consensus. Display only; monitored from Nov 29 2026 (tracking row 37). */
-  var strong=!!(cons&&rows.length<=8&&label==='FOCUSED');
+  /* v4.34 (Dec 9 2026): STRONG SINGLE now needs a 2-horse race (k70 <= 2: our top 2 carry 70% of win %). Replays (fall 2026, GP 2023, 2023 multi): k70<=2 singles won 55.8% (387) vs 42.5% (744) at k70=3, about the same as other consensus. Live Dec 8-9: 5 of 5 vs 1 of 7. */
+  var strong=!!(cons&&rows.length<=8&&label==='FOCUSED'&&k70<=2);
   return {rows:rows,k50:k50,k65:k65,k80:k80,label:label,col:col,note:note,raceLabel:rl,cons:cons,strong:strong};
 }
 function _tbPP(h){return '<span class="pp-box" style="background:'+kidPostColor(h.pp)+';color:'+kidPostTextColor(h.pp)+(h.pp==2||h.pp==18?';border-color:#8a8a7a':'')+'">'+h.pp+'</span>';}
@@ -9831,7 +9832,7 @@ function renderTicketBuilder(res,ranked){
   var foot='<div style="font-family:monospace;font-size:9px;color:var(--muted);margin-top:8px;padding:0 6px;line-height:1.6">A/B/C are the Equibase engine\'s own grades. On 202 test races A+B caught 51% of winners with 2.5 horses per race on average — about the same as the model\'s top 2–3. A structuring aid for tickets, not a proven betting edge.</div>';
   var consHtml=t.cons?'<div style="background:var(--card);border:1px solid var(--green-b);border-left:5px solid var(--green-b);padding:10px 14px;margin-bottom:10px">'+
     '<div style="font-family:monospace;font-size:13px;font-weight:700;color:var(--green-b);display:flex;align-items:center;gap:8px;flex-wrap:wrap">'+(t.strong?'🔒 STRONG SINGLE ':'✅ CONSENSUS SINGLE ')+_tbPP(t.cons)+'<span class="hn" style="font-size:13px">'+t.cons.name+'</span></div>'+
-    '<div style="font-family:monospace;font-size:10px;color:var(--text);margin-top:4px;line-height:1.6">'+(t.strong?'Consensus single in a FOCUSED race with 8 or fewer starters — the strongest single the site shows. Fall 2026: won 50% (87 of 173); 2023: 44% vs 33% for other consensus singles.':'Engine #1, simulator #1 and morning-line favourite all agree. Fall 2026: won 44% (138 of 313)'+(t.rows.length>=9?'; in fields of 9+ only about 1 in 3 — consider a backup.':'.'))+'</div></div>':'';
+    '<div style="font-family:monospace;font-size:10px;color:var(--text);margin-top:4px;line-height:1.6">'+(t.strong?'Consensus single in a 2-horse race (our top 2 carry 70% of the win %) with 8 or fewer starters — the strongest single the site shows. Replays (fall 2026 + 2023): won 56% (387 races); consensus singles in 3-horse races won 43%, the same as other consensus.':'Engine #1, simulator #1 and morning-line favourite all agree. Fall 2026: won 44% (138 of 313)'+(t.rows.length>=9?'; in fields of 9+ only about 1 in 3 — consider a backup.':'.'))+'</div></div>':'';
   el.innerHTML=consHtml+width+cols+foot+_raceArrowsHtml();
 }
 
