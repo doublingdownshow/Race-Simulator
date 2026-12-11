@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.34';
-var BUILD_STAMP   = '2026-12-09 · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.35';
+var BUILD_STAMP   = '2026-12-11 · 🎟 TOURNEY PICK chip (contest overlay: best win %/ML % among 5-1+, else top pick; one per race; v4.35) · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
@@ -9471,6 +9471,7 @@ function printCardsHtml(ranked,race,consPP,strongS){
   var BK={WIRE:['Early','#c07020'],PRESSER:['Presser','#a08020'],STALKER:['Mid','#609020'],CLOSER:['Closer','#207060'],DEEP:['Deep Cl','#205090']};
   var TOP=[['WIN PICK','#b8902a'],['PLACE PICK','#4a78b0'],['SHOW PICK','#2e8a5c']];
   var favH=act.slice().sort(function(a,b){return oddsToProb(b.odds)-oddsToProb(a.odds);})[0];
+  var tourPP=_tourneyPP(act);
   function box(v,c){return '<span style="display:inline-block;line-height:1.15;border:1.5px solid '+c+';padding:0 4px;margin-bottom:2px;color:'+c+'">'+v+'</span>';}
   function cell(l,v){return '<div style="text-align:center;border-left:1px solid #c8c8b8;padding:1px 3px"><div style="font-size:13px;line-height:1.2">'+v+'</div><div style="font-size:8px;letter-spacing:.5px;color:#444">'+l+'</div></div>';}
   var out='';
@@ -9479,6 +9480,7 @@ function printCardsHtml(ranked,race,consPP,strongS){
     var vf=false;if(i===0&&race.surface!=='T'){var imp=oddsToProb(h.odds)*100;if(favH&&favH.pp!==h.pp&&imp>0&&h.winPct>=2*imp)vf=true;}
     var tags=pickTags(e,4).map(function(t){return '<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid '+(t.neg?'#c05060':'#3a8a5a')+';color:'+(t.neg?'#b03a4a':'#2a7a4a')+';padding:0 3px;margin-right:2px;font-size:8.5px'+(TOSS_RE.test(t.full)?';background:#b03a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':WORK_RE.test(t.full)?';background:#2a7a4a;color:#fff;font-weight:700;-webkit-print-color-adjust:exact;print-color-adjust:exact':'')+'">'+(TOSS_RE.test(t.full)?'✖ WIN TOSS · ':WORK_RE.test(t.full)?'★ ':'')+t.txt+'</span>';}).join('');
     if(consPP!=null&&h.pp===consPP)tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #2a7a4a;color:#1d5c37;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px">'+(strongS?'🔒 STRONG SINGLE':'✅ CONSENSUS')+'</span>'+tags;
+    if(h.pp===tourPP)tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #8a2a7a;background:#f6d8f0;color:#5a1550;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact">🎟 TOURNEY</span>'+tags;
     if(_isLong(h))tags='<span style="display:inline-block;white-space:nowrap;margin-bottom:2px;border:1px solid #b08a10;background:#f5c542;color:#3a2a05;font-weight:700;padding:0 3px;margin-right:2px;font-size:8.5px;-webkit-print-color-adjust:exact;print-color-adjust:exact">💎 LONGSHOT</span>'+tags;
     if(h.lts===0&&h.fts)tags='<span style="border:1px solid #7a40c0;color:#7a40c0;padding:0 4px;margin-right:3px;font-size:9px">'+h.fts.flag+'</span>'+tags;
     var days=e.days?(+e.days>=90?box(e.days,'#c03040'):e.days):'—';
@@ -9839,6 +9841,10 @@ function renderTicketBuilder(res,ranked){
 
 /* ═══ v4.0 STACKED HORSE CARDS — every horse, model order (replaces Top Picks + Full Field table) ═══ */
 function _isLong(h){return !!(h&&h.eng&&/LONGSHOT ANGLE/.test(h.eng.tp||''));}
+/* v4.35 (Dec 11 2026): 🎟 TOURNEY PICK = contest overlay rule. Among starters 5-1 or longer on the morning line,
+   the one with the highest win % / ML-implied %; if none is 5-1+, the model's top pick. One per race. */
+function _tourneyPP(act){try{var best=null,br=-1;(act||[]).forEach(function(h){if(h.scratched)return;var q=oddsToProb(h.odds);if(!h.odds||q>1/6+1e-9)return;var r=(+h.winPct||0)/q;if(r>br){br=r;best=h;}});if(!best&&act&&act.length)best=act[0];return best?best.pp:null;}catch(e){return null;}}
+var TOURNEY_TIP='Contest pick (Pick &amp; Pray): among horses 5-1 or longer on the morning line, the one the model rates furthest above its odds (win % ÷ ML %). If no horse is 5-1+, the top pick. 2023 replay, 576 contest cards: cleared about $55 on 11% of cards vs 2% for the top pick. Live Dec 4–9 2026: won 9% of races, $2 win ROI −37%. A contest pick, not a win bet.';
 function _consPP(res,ranked){try{if(!res||!res.engineDetail||!res.engineDetail[0]||res.engineDetail[0].src!=='engine')return null;var c=ticketInfo(res,ranked.filter(function(h){return !h.scratched;})).cons;return c?c.pp:null;}catch(e){return null;}}
 function _strongOn(res,ranked){try{if(!res||!res.engineDetail||!res.engineDetail[0]||res.engineDetail[0].src!=='engine')return false;return !!ticketInfo(res,ranked.filter(function(h){return !h.scratched;})).strong;}catch(e){return false;}}
 function renderFieldCards(ranked,race,consPP,strongS){
@@ -9853,6 +9859,7 @@ function renderFieldCards(ranked,race,consPP,strongS){
   function cell(l,v,big){return '<div class="hc-cell"><div class="hc-cv'+(big?' hc-odds':'')+'">'+v+'</div><div class="hc-cl">'+l+'</div></div>';}
   var favH=act.slice().sort(function(a,b){return oddsToProb(b.odds)-oddsToProb(a.odds);})[0];
   var html='';
+  var tourPP=_tourneyPP(act);
   act.forEach(function(h,i){
     var e=h.eng||{},bk=BK[e.bucket]||BK.UNKNOWN,top=TOP[i];
     var col=top?top[1]:'var(--white)';
@@ -9866,6 +9873,7 @@ function renderFieldCards(ranked,race,consPP,strongS){
       engineFlagHtml(e)+
       (h.winOverride?'<span class="flag" title="Moved to the top: its win % is '+WIN_OVERRIDE_PTS+'+ points above the model-score #1. Tested Nov 21 2026 on 830 fall and 2,323 2023 races: more top-pick winners on both (232 to 238, 680 to 691)." style="border:1px solid #6fe0a8;color:#6fe0a8;font-weight:700">⬆ WIN % TOP</span>':'')+
       ((h.engTop&&i>0)?'<span class="flag" title="The engine scored this horse highest. It ranks lower here because the morning line rates it a longer price. In testing, these won less often but paid more ($12.39 average) — a price play, not the most likely winner." style="border:1px solid #c9a84c;color:#c9a84c;font-weight:700">⚙ ENGINE TOP</span>':'');
+    if(h.pp===tourPP)tags='<span class="flag" title="'+TOURNEY_TIP+'" style="border:1px solid #e07ad0;color:#f2a6e6;font-weight:700">🎟 TOURNEY PICK</span>'+tags;
     if(consPP!=null&&h.pp===consPP)tags='<span class="flag" style="border:1px solid var(--green-b);color:var(--green-b);font-weight:700">'+(strongS?'🔒 STRONG SINGLE':'✅ CONSENSUS')+'</span>'+tags;
     html+='<div class="hc'+(top?'':' rest')+'" style="border-top-color:'+(top?top[1]:'var(--border)')+((consPP!=null&&h.pp===consPP)?';background:linear-gradient(rgba(82,183,136,.10),rgba(82,183,136,.10)),var(--card)':_isLong(h)?';background:linear-gradient(rgba(245,197,66,.09),rgba(245,197,66,.09)),var(--card)':'')+(valueFlag?';outline:2px solid #b07cd6;outline-offset:2px':'')+'">'+
       '<div class="hc-head"><span style="color:'+(top?top[1]:'var(--muted)')+'">'+(top?top[0]:'#'+(i+1))+(valueFlag?' <span style="color:#b07cd6;font-weight:700">◆ VALUE</span>':'')+'</span>'+(top?'<span>MODEL RANK #'+(i+1)+'</span>':'')+'</div>'+
