@@ -161,7 +161,7 @@
       <div class="drop-icon">📂</div>
       <h3>Race Data XML</h3>
       <p>Trackmaster Plus format</p>
-      <input type="file" id="xmlInput" accept=".xml,.XML">
+      <input type="file" id="xmlInput" accept=".xml,.XML,text/xml,application/xml,text/plain,*/*">
       <div id="mainLbl" style="margin-top:8px;font-family:monospace;font-size:10px"></div>
     </div>
     <div class="drop-zone sz" id="dzScratch">
@@ -169,7 +169,7 @@
       <div class="drop-icon">❌</div>
       <h3>Scratches &amp; Changes</h3>
       <p>Today's changes XML</p>
-      <input type="file" id="scratchInput" accept=".xml,.XML">
+      <input type="file" id="scratchInput" accept=".xml,.XML,text/xml,application/xml,text/plain,*/*">
       <div id="scratchLbl" style="margin-top:8px;font-family:monospace;font-size:10px"></div>
     </div>
   </div>
@@ -206,9 +206,9 @@
     <span style="font-family:monospace;font-size:9px;color:var(--muted);letter-spacing:2px;margin-right:4px">TRACK:</span>
     <div id="trackTabList" style="display:flex;gap:6px;flex-wrap:wrap"></div>
     <label for="xmlInputExtra" class="track-add-btn">+ ADD TRACK</label>
-    <input type="file" id="xmlInputExtra" accept=".xml,.XML" style="display:none">
+    <input type="file" id="xmlInputExtra" accept=".xml,.XML,text/xml,application/xml,text/plain,*/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <label for="scratchInputExtra" class="track-add-btn" style="border-color:#d08770;color:#d08770">✂ UPDATE SCRATCHES</label>
-    <input type="file" id="scratchInputExtra" accept=".xml,.XML" style="display:none">
+    <input type="file" id="scratchInputExtra" accept=".xml,.XML,text/xml,application/xml,text/plain,*/*" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
     <button class="track-clear-btn" onclick="clearAllTracks()">✕ CLEAR ALL</button>
   </div>
   <div class="container">
@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.35';
-var BUILD_STAMP   = '2026-12-11 · 🎟 TOURNEY PICK chip (contest overlay: best win %/ML % among 5-1+, else top pick; one per race; v4.35) · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.35a';
+var BUILD_STAMP   = '2026-12-11 · mobile file picker fix (any file type allowed; add-track inputs not display:none) · 🎟 TOURNEY PICK chip (contest overlay: best win %/ML % among 5-1+, else top pick; one per race; v4.35) · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
