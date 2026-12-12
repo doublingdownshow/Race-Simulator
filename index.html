@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.35a';
-var BUILD_STAMP   = '2026-12-11 · mobile file picker fix (any file type allowed; add-track inputs not display:none) · 🎟 TOURNEY PICK chip (contest overlay: best win %/ML % among 5-1+, else top pick; one per race; v4.35) · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.36';
+var BUILD_STAMP   = '2026-12-12 · Rankings also publishes post times, bets, width label, early speed and workout stars for the website Quick Sheet · 2026-12-11 · mobile file picker fix (any file type allowed; add-track inputs not display:none) · 🎟 TOURNEY PICK chip (contest overlay: best win %/ML % among 5-1+, else top pick; one per race; v4.35) · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
@@ -9275,7 +9275,10 @@ function _printPublicSheet(allTrackResults) {
       var pa = res.paceAnalysis;
       var sf = _surfWord(race);
       var ranked = buildRanked(res).filter(function(h){ return !h.scratched; });
-      var _cons = null, _strong = false; try { var _tiP = ticketInfo(res, ranked); _cons = _tiP.cons; _strong = !!_tiP.strong; } catch(e) {}
+      var _cons = null, _strong = false, _wl = ''; try { var _tiP = ticketInfo(res, ranked); _cons = _tiP.cons; _strong = !!_tiP.strong; _wl = _tiP.label || ''; } catch(e) {}
+      /* v4.36 — Quick Sheet on the public page: early speed points per horse (same source as the printed Quick Sheet) */
+      var _qn = (res.paceAnalysis && res.paceAnalysis.horseNotes) || [];
+      var _qOf = function(h){ var n = _qn[h.idx]; return (n && n.qsp != null) ? (+n.qsp || 0) : ((h.eng && h.eng.qsp != null) ? (+h.eng.qsp || 0) : 0); };
 
       var valueFlag = false;
       if (ranked.length && race.surface !== 'T') {
@@ -9294,6 +9297,10 @@ function _printPublicSheet(allTrackResults) {
         pace: pa ? (pa.speedLabel || pa.scenario) : '',
         paceDesc: pa ? _pubPaceDesc(pa) : '',
         consensus: _cons ? _cons.pp : null,
+        post: race.postTime || '',
+        bets: race.betOpt || '',
+        width: _wl,
+        synth: !!_isSynth(race),
         strongSingle: _strong,   /* v4.34 — consensus is a 🔒 STRONG SINGLE (2-horse race k70<=2, 8 or fewer starters) */
         rankings: ranked.map(function(h, ri) {
           var rank = ri + 1;
@@ -9318,7 +9325,9 @@ function _printPublicSheet(allTrackResults) {
             toss: !!(h.eng && TOSS_RE.test(h.eng.flags || '')),
             debut: (h.lts === 0),
             consensus: !!(_cons && _cons.pp === h.pp),
-            strong: !!(_strong && _cons && _cons.pp === h.pp)
+            strong: !!(_strong && _cons && _cons.pp === h.pp),
+            work: !!(h.eng && WORK_RE.test(h.eng.flags || '')),
+            q: _qOf(h)
           };
         }),
         scratched: race.horses.filter(function(h){ return h.scratched; })
