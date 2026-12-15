@@ -6847,8 +6847,8 @@ var CAP_RACESHAPE  = 0.05;
 var CAP_TROUBLE2   = 0.03;
 
 var SCORE_SCALE = 180;   // ability -> readable 40-100 range
-var BUILD_VERSION = 'v4.36';
-var BUILD_STAMP   = '2026-12-12 · Rankings also publishes post times, bets, width label, early speed and workout stars for the website Quick Sheet · 2026-12-11 · mobile file picker fix (any file type allowed; add-track inputs not display:none) · 🎟 TOURNEY PICK chip (contest overlay: best win %/ML % among 5-1+, else top pick; one per race; v4.35) · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
+var BUILD_VERSION = 'v4.39';
+var BUILD_STAMP   = '2026-12-15 · v4.39 · Engine v2.28 · printout no longer names the simulator, engine, version or "after scratches" · v4.37–4.38 · race-preview fields + late pace figure published with Rankings · 2026-12-12 · Rankings also publishes post times, bets, width label, early speed and workout stars for the website Quick Sheet · 2026-12-11 · mobile file picker fix (any file type allowed; add-track inputs not display:none) · 🎟 TOURNEY PICK chip (contest overlay: best win %/ML % among 5-1+, else top pick; one per race; v4.35) · Engine v2.28 · 🖨 QUICK SHEET first page on Print All Races · SYNTH shown for all-weather races (course E) · 🔒 STRONG SINGLE (consensus + 2-horse race (top 2 = 70% of win %) + 8 or fewer starters, display only; v4.34) · ✖ WIN TOSS chips (were toss) · ranked by model score (win % breaks gaps of 2 or less; win % 10+ points clear goes to the top) · win % from ML blend, closers ×0.85, top works ×1.15–2.0 (first-timers: fast-time works count) · ⚠ NEED THE LEAD chip · ✖ toss flags (red), ★ elite works (green), VALUE flags hidden · race type shown · consensus (green) + longshot (yellow) race tabs · OVERBET hidden (v2 on test) · FADE FAVORITE off · off-turf auto';
 
 function renderLockedPanel(){
   var g = document.getElementById('lpGrid');
@@ -9563,8 +9563,8 @@ function quickSheetHtml(trackTitle,date,raceIndices){
   });
   var first=R[0].race.postTime||'';
   var out='<div class="qs">';
-  out+='<div class="qs-hdr"><div><div class="qs-brand">DOUBLING DOWN SIMULATOR</div><div class="qs-title">QUICK <span>SHEET</span></div></div>'+
-    '<div class="qs-meta"><b>'+trackTitle+'</b><br>'+date+' · '+R.length+' races'+(first?' · First post '+first:'')+'<br>Simulator '+BUILD_VERSION+' · Engine v2.28 · after scratches</div></div>';
+  out+='<div class="qs-hdr"><div><div class="qs-brand">DOUBLING DOWN WITH COLIN &amp; VINNY</div><div class="qs-title">QUICK <span>SHEET</span></div></div>'+
+    '<div class="qs-meta"><b>'+trackTitle+'</b><br>'+date+' · '+R.length+' races'+(first?' · First post '+first:'')+'<br>doublingdownshow.com</div></div>';
   out+='<div class="qs-bb">'+
     '<div class="qs-box s"><h3>🔒 STRONG SINGLES</h3>'+(bs||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Replays: won 56%</div></div>'+
     '<div class="qs-box c"><h3>✅ CONSENSUS SINGLES</h3>'+(bc||'<div class="qs-ml">None today</div>')+'<div class="qs-ml" style="margin-top:3px">Fall 2026: won 44%</div></div>'+
@@ -9648,7 +9648,7 @@ function printAllResults(){
     html+='<div><div class="print-title">Race '+race.race+' — '+trackTitle+'</div>';
     var _rtl=_raceTypeLabel(race);
     html+='<div class="print-meta">'+date+' · '+(race.dist||'')+'  '+sf+(race.purse?' · $'+parseInt(race.purse).toLocaleString():'')+'</div>'+(_rtl?'<div style="display:inline-block;margin-top:4px;font-size:12px;font-weight:700;letter-spacing:.5px;border:1.5px solid #1a1a0a;padding:1px 7px">'+_rtl.toUpperCase()+'</div>':'')+'</div>';
-    html+='<div class="print-meta">1,000 Simulations · Doubling Down Simulator v4 · Engine v2.28</div>';
+    html+='<div class="print-meta">Doubling Down with Colin &amp; Vinny · doublingdownshow.com</div>';
     html+='</div>';
     html+='<div class="print-pace" style="border-left:3px solid '+pa.scenarioColor+';margin-bottom:10px">';
     html+='<div class="print-pace-label" style="color:'+(pa.speedColor||pa.scenarioColor)+'">'+(pa.speedLabel||pa.scenario.replace(/_/g,' '))+'</div>';
@@ -9726,7 +9726,7 @@ function printAllResults(){
 
   });
   var win=window.open('','_blank');
-  win.document.write('<!DOCTYPE html><html><head><title>'+trackTitle+' — '+date+' — Doubling Down Simulator</title>');
+  win.document.write('<!DOCTYPE html><html><head><title>'+trackTitle+' — '+date+' — Doubling Down</title>');
   win.document.write('<style>');
   win.document.write('body{font-family:Arial,Helvetica,sans-serif;font-variant-numeric:lining-nums tabular-nums;font-size:11px;color:#111;background:white;margin:0;padding:0;font-weight:bold;}');
   win.document.write('body *{font-weight:bold !important;}');
