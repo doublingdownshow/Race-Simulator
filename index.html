@@ -9290,6 +9290,7 @@ function _printPublicSheet(allTrackResults) {
       entry.races.push({
         race: race.race,
         dist: race.dist || '',
+        distF: race.distNum ? race.distNum / 100 : null,   /* v4.37 — furlongs, for the race preview */
         surface: sf,
         purse: race.purse ? parseInt(race.purse) : null,
         cls: (race.stkorclm || '').toUpperCase(),
@@ -9327,7 +9328,13 @@ function _printPublicSheet(allTrackResults) {
             consensus: !!(_cons && _cons.pp === h.pp),
             strong: !!(_strong && _cons && _cons.pp === h.pp),
             work: !!(h.eng && WORK_RE.test(h.eng.flags || '')),
-            q: _qOf(h)
+            q: _qOf(h),
+            /* v4.37 — race-preview fields (display only, nothing here feeds the ranking):
+               average early/middle running position, energy ratio (early pace fig / late pace fig), engine's #1 */
+            erl: (h.pstyerl != null) ? h.pstyerl : ((h.pallstyerl != null) ? h.pallstyerl : null),
+            mid: (h.pstymid != null) ? h.pstymid : ((h.pallstymid != null) ? h.pallstymid : null),
+            en: (function(){ try { var v = energyRatioOf(h); return (v == null || !isFinite(v)) ? null : Math.round(v * 1000) / 1000; } catch(e) { return null; } })(),
+            eng: !!h.engTop
           };
         }),
         scratched: race.horses.filter(function(h){ return h.scratched; })

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Race Preview · Doubling Down Simulator</title>
+<meta name="claude:search" content="A cinematic 3D race preview for the latest card published by the Doubling Down Simulator: each runner is a glowing pillar in its saddle-cloth color whose height is its gas tank. Press play and the field runs the race in three stages from running-style data, then finishes in the Doubling Down Simulator's order with win and place percentages, while the camera follows and a running-order pylon updates. Click a horse for its card. Broadcast graphic at 1920 by 1080 in black, gold and rose.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Cinzel:wght@600;700;900&display=swap">
+<style>
+:root{--gold:#c49a57;--cream:#f3ede2;--rose:#c8102e}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--cream)}
+#wrap{position:fixed;inset:0;overflow:hidden}
+#stage{width:1920px;height:1080px;position:absolute;left:50%;top:50%;transform-origin:center;overflow:hidden;background:radial-gradient(120% 90% at 50% 15%,#161019 0%,#07060a 55%,#000 100%);font-family:'Barlow Condensed',Arial,sans-serif}
+#c{position:absolute;inset:0;width:1920px;height:1080px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="wrap"><div id="stage">
+<canvas id="c" width="1920" height="1080"></canvas>
+
+<style>
+#labels{position:absolute;inset:0;pointer-events:none}
+.pl{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;transition:opacity .3s}
+.pl b{display:inline-block;min-width:30px;padding:0 6px;font:900 22px/30px 'Barlow Condensed';border-radius:4px}
+.pl span{display:block;margin-top:3px;font:700 17px 'Barlow Condensed';color:#fff;letter-spacing:.04em;text-shadow:0 2px 6px #000}
+.pole{position:absolute;left:0;top:0;font:800 15px 'Barlow Condensed';color:var(--gold);letter-spacing:.1em;opacity:.8;transition:opacity .3s}
+</style>
+<div id="labels"></div>
+
+<style>
+header{position:absolute;left:64px;top:44px;pointer-events:none}
+.kick{font:600 20px/1 'Cinzel',serif;letter-spacing:.24em;color:var(--gold)}
+.rule{width:600px;height:2px;margin:12px 0;background:linear-gradient(90deg,var(--gold),transparent)}
+h1{margin:0;font:900 66px/1 'Cinzel',serif;color:var(--cream);text-shadow:0 4px 24px #000}
+#sub{margin-top:10px;font:800 24px 'Barlow Condensed';color:var(--gold);letter-spacing:.1em;text-transform:uppercase}
+#tag{position:absolute;right:64px;top:52px;padding:10px 18px;border:2px solid var(--gold);border-radius:8px;font:800 18px 'Barlow Condensed';letter-spacing:.14em;color:var(--gold);background:#0b0b0bb0}
+</style>
+<header><div class="kick" id="kick"></div><div class="rule"></div><h1 id="ttl"></h1><div id="sub"></div></header>
+<div id="tag">FINISH ORDER FROM THE DOUBLING DOWN SIMULATOR · 1,000 RUNS · NOT A GUARANTEE</div>
+<style>#races{position:absolute;right:64px;top:112px;display:flex;gap:6px}#races button{width:44px;height:40px;border-radius:8px;border:2px solid #c49a5799;background:#0b0b0bcc;color:var(--cream);font:800 18px 'Barlow Condensed';cursor:pointer}#races button.on{background:var(--gold);color:#0b0b0b;border-color:var(--gold)}#races button:focus-visible{outline:3px solid #fff;outline-offset:2px}#races select{height:40px;margin-right:10px;border-radius:8px;border:2px solid #c49a57;background:#0b0b0b;color:#f3ede2;font:700 17px 'Barlow Condensed';padding:0 8px}#races span{align-self:center;margin-right:6px;font:800 14px 'Barlow Condensed';letter-spacing:.18em;color:var(--gold)}.hide #races{opacity:0;pointer-events:none}</style><nav id="races" aria-label="Choose a race"><span>RACE</span></nav><div id="fresh" style="position:absolute;right:64px;top:162px;font:700 15px 'Barlow Condensed';letter-spacing:.14em;color:#c49a57;opacity:.85"></div>
+
+<style>
+#banner{position:absolute;left:50%;top:226px;transform:translate(-50%,-16px);text-align:center;opacity:0;transition:opacity .5s,transform .5s;pointer-events:none}
+#banner.on{opacity:1;transform:translate(-50%,0)}
+#banner small{display:block;font:800 22px 'Barlow Condensed';color:var(--gold);letter-spacing:.3em}
+#banner b{display:block;margin-top:6px;font:900 60px/1 'Cinzel',serif;color:#fff;text-shadow:0 0 30px rgba(196,154,87,.55),0 4px 20px #000}
+#banner span{display:block;margin-top:10px;font:700 26px 'Barlow Condensed';color:var(--cream);letter-spacing:.06em;text-shadow:0 2px 10px #000}
+</style>
+<div id="banner"><small></small><b></b><span></span></div>
+
+<style>
+#pylon{position:absolute;left:64px;top:250px;width:380px;background:linear-gradient(180deg,#0b0b0bee,#0b0b0bcc);border:2px solid var(--gold);border-radius:12px;padding:12px 14px;transition:opacity .4s}
+#pylon h3{margin:0 0 8px;font:800 16px 'Barlow Condensed';letter-spacing:.22em;color:var(--gold);display:flex;justify-content:space-between}
+.py{display:grid;grid-template-columns:30px 36px 1fr auto;align-items:center;gap:8px;height:var(--rh,46px);border-top:1px solid #c49a5733;font:700 22px 'Barlow Condensed';transition:transform .45s}
+.py .pos{font:900 24px 'Cinzel',serif;color:var(--gold);text-align:center}
+.py i{font-style:normal;width:32px;height:32px;display:grid;place-items:center;font:900 20px 'Barlow Condensed';border-radius:4px}
+.py .gas{display:block;height:5px;margin-top:3px;background:#c49a5726;border-radius:3px;overflow:hidden;text-decoration:none}.py .gas s{display:block;height:100%;background:var(--gold);transition:width .2s}.py .gas s.low{background:var(--rose)}
+#pylon .lg{margin-top:8px;font:600 14px 'Barlow Condensed';color:var(--gold);letter-spacing:.06em;opacity:.85}
+.tight .py{font-size:19px}.tight .py i{width:28px;height:28px;font-size:17px}.tight .py .pos{font-size:20px}#pylon{top:240px}
+.py em{font-style:normal;font:800 17px 'Barlow Condensed';color:var(--gold);letter-spacing:.04em}
+</style>
+<div id="pylon"><h3><span>RUNNING ORDER</span><span id="call">IN THE GATE</span></h3><div id="rows" style="position:relative"></div><div class="lg">Bar height = gas left in the tank, from the simulator's energy ratio (early pace fig ÷ late pace fig), plus the cost of crossing over to the rail. Early and middle positions come from each horse's running style.</div></div>
+
+<style>
+#card{position:absolute;right:64px;top:196px;width:460px;opacity:0;transform:perspective(1200px) rotateY(-70deg) translateX(120px);transform-origin:right center;transition:opacity .5s,transform .9s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
+#card.on{opacity:1;transform:none}
+.cf{padding:4px;background:linear-gradient(135deg,var(--a),#fff8 30%,var(--a) 55%,#0000 80%,var(--a));border-radius:18px;box-shadow:0 0 50px var(--a),0 30px 60px #000c}
+.ci{border-radius:15px;overflow:hidden;background:linear-gradient(170deg,#1c1712 0%,#0b0a09 60%)}
+.band{height:130px;position:relative;background:radial-gradient(120% 140% at 20% 0%,var(--s) 0%,color-mix(in srgb,var(--s) 55%,#000) 60%,#050505 100%)}
+.band::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#fff1 0 2px,#0000 2px 22px)}
+.band .pp{position:absolute;left:22px;top:20px;width:64px;height:64px;display:grid;place-items:center;font:900 44px 'Barlow Condensed';border-radius:8px;z-index:1;box-shadow:0 4px 14px #0008}
+.band .bf{position:absolute;right:22px;top:12px;text-align:right;z-index:1}
+.band .bf b{display:block;font:900 92px/.9 'Cinzel',serif;color:#fff;text-shadow:0 4px 20px #000}
+.band .bf span{font:800 15px 'Barlow Condensed';letter-spacing:.18em;color:#fff;text-shadow:0 1px 4px #000}
+.cb{padding:14px 24px 22px}
+.cb h2{margin:0;font:900 40px/1.05 'Cinzel',serif;color:var(--cream)}
+.who{margin-top:6px;font:600 20px 'Barlow Condensed';color:var(--gold)}
+.pace{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.pace div{border:2px solid #c49a5799;border-radius:8px;padding:8px 10px}
+.pace small{display:block;font:700 13px 'Barlow Condensed';letter-spacing:.16em;color:var(--gold)}
+.pace b{font:800 30px 'Barlow Condensed';color:#fff}
+.pace .hi{border-color:#ffd27a;background:#ffd27a1a}
+.ln{margin-top:12px;font:600 19px/1.35 'Barlow Condensed';color:var(--cream)}
+.ln em{font-style:normal;color:var(--gold);font-weight:800;letter-spacing:.08em;margin-right:6px}
+</style>
+<div id="card"></div>
+
+<style>
+#tl{position:absolute;left:64px;right:700px;bottom:52px;display:flex;align-items:center;gap:16px}
+#tl button{flex:none;height:52px;min-width:52px;padding:0 16px;border-radius:26px;border:2px solid var(--gold);background:#0b0b0bcc;color:var(--cream);font:800 18px 'Barlow Condensed';letter-spacing:.08em;cursor:pointer}
+#tl button.pri{background:var(--gold);color:#0b0b0b;padding:0}
+#tl button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#track{position:relative;flex:1;height:52px}
+#bar,#fill{position:absolute;left:0;top:24px;height:4px;pointer-events:none}
+#bar{right:0;background:#c49a5733}#fill{background:var(--gold);box-shadow:0 0 12px var(--gold)}
+#knob{position:absolute;top:14px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:#0b0b0b;border:4px solid var(--gold);box-shadow:0 0 18px var(--gold);pointer-events:none}
+.tk{position:absolute;top:34px;transform:translateX(-50%);font:800 14px 'Barlow Condensed';letter-spacing:.14em;color:var(--gold);white-space:nowrap}
+.tk::before{content:"";position:absolute;left:50%;top:-14px;width:2px;height:12px;background:var(--gold)}
+#rng{position:absolute;inset:0;width:100%;margin:0;opacity:0;cursor:pointer}
+#hint{position:absolute;left:64px;bottom:14px;font:600 16px 'Barlow Condensed';color:var(--gold);opacity:.75}
+.hide #tl,.hide #hint{opacity:0;pointer-events:none}
+#brand{position:absolute;right:56px;bottom:34px;display:flex;align-items:flex-end;gap:28px;pointer-events:none}
+#brand small{display:block;font:700 13px 'Barlow Condensed';color:var(--gold);letter-spacing:.2em;margin-bottom:6px}
+#brand img{width:220px;display:block}
+#brand .mark{font:700 18px/1.05 'Cinzel',serif;color:var(--gold);text-align:right;letter-spacing:.08em;border-left:2px solid var(--gold);padding-left:16px}
+#brand .mark b{display:block;font-size:30px;color:var(--cream)}
+</style>
+<div id="tl">
+  <button id="bPlay" class="pri" aria-label="Play the race">▶</button>
+  <button id="bStage">Next stage ▸</button>
+  <div id="track"><div id="bar"></div><div id="fill"></div><div id="ticks"></div><div id="knob"></div>
+    <input id="rng" type="range" min="0" max="1000" step="1" value="0" aria-label="Race progress"></div>
+</div>
+<div id="hint">Space play/pause · → next stage · R restart · click a horse · H hide controls</div>
+<div id="brand">
+  <div class="mark">DOUBLING DOWN<b>SIMULATOR</b></div>
+</div>
+</div></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const stageEl=$('stage');
+function fit(){stageEl.style.transform=`translate(-50%,-50%) scale(${Math.min(innerWidth/1920,innerHeight/1080)})`}
+addEventListener('resize',fit);fit();
+
+// ---------- field: live Rankings feed published by the Doubling Down Simulator (same feed as rankings.html) ----------
+const FEED_URL='https://script.google.com/macros/s/AKfycbw0164Cer3NNVZevP4Nj7t3Gqoqt7Y7lqsZ2IqFDGhznVayUOVfQ4Wdwmh0sNyjok0_mQ/exec?type=rankings';
+function fail(msg){const d=document.createElement('div');d.style.cssText='position:absolute;inset:0;display:grid;place-items:center;text-align:center;font:700 34px "Barlow Condensed";color:#f3ede2;background:#07060ae6;z-index:9';d.innerHTML=`<div><div style="font:900 56px Cinzel,serif;color:#c49a57;margin-bottom:14px">Race Preview</div>${msg}</div>`;stageEl.appendChild(d);throw new Error(msg)}
+let FEED=null;
+try{const r=await fetch(FEED_URL+'&cb='+Date.now(),{cache:'no-store'});FEED=await r.json()}catch(e){}
+if(!FEED||!FEED.tracks||!FEED.tracks.length)fail("Couldn't load the latest simulator rankings. Try again in a minute.");
+// ---- formatting (full names, no middle initials; Jr./III stay) ----
+const SMALL=new Set(['a','the','of','and','to','in','on','at','for']);
+function hname(s){return String(s||'').split(/\s+/).filter(Boolean).map((t,i)=>{if(/^\([A-Z]+\)$/.test(t))return t;t=t.toLowerCase();if(i&&SMALL.has(t))return t;t=t[0].toUpperCase()+t.slice(1);if(/^Mc./.test(t))t='Mc'+t[2].toUpperCase()+t.slice(3);return t}).join(' ')}
+function person(s){let k=String(s||'').replace(/,/g,' ').split(/\s+/).filter(Boolean);const suf=k.filter(t=>/^(jr|sr|ii|iii|iv)\.?$/i.test(t));k=k.filter(t=>!suf.includes(t)&&t.replace('.','').length>1);
+  if(k.length<2)return hname(k.join(' '));const sx=suf.map(x=>/^jr/i.test(x)?'Jr.':/^sr/i.test(x)?'Sr.':x.toUpperCase()).join(' ');return (hname(k.slice(1).join(' '))+' '+hname(k[0])+(sx?' '+sx:'')).trim()}
+function furlongs(d){d=String(d||'').toUpperCase().trim();const m=d.match(/^(\d+)(?:\s+(\d+)\/(\d+))?\s*([MF])(?:\s*(\d+)\s*Y)?/);if(!m)return 8.5;let v=+m[1]+(m[2]?m[2]/m[3]:0);if(m[4]==='M')v*=8;if(m[5])v+=m[5]/220;return v}
+function distWords(d){d=String(d||'').trim();return d.replace(/M\b/,' miles').replace(/F\b/,' furlongs').replace(/Y\b/,' yards').replace(/^1 miles/,'1 mile').replace(/\s+/g,' ')}
+const CLR={1:['#d21f2b','#ffffff'],2:['#efefef','#111111'],3:['#2050d8','#ffffff'],4:['#f2cf2a','#111111'],5:['#1f8a4c','#ffffff'],6:['#141414','#f2cf2a'],7:['#f07b1d','#111111'],8:['#f28cb8','#111111'],9:['#2ec4c4','#111111'],10:['#7b3fb8','#ffffff'],11:['#9a9a9a','#c8102e'],12:['#a6d43a','#111111'],13:['#7a1f2b','#ffffff'],14:['#8a6a3a','#ffffff']};
+const STYLE={WIRE:['Wire',1.5],PRESSER:['Presser',3],STALKER:['Stalker',4.5],CLOSER:['Closer',6.2],DEEP:['Deep closer',7.5]};
+const clean=t=>String(t||'').replace(/[^\x20-\x7E—]/g,'').replace(/\s+/g,' ').trim();
+// ---- choose track + race: #BEL-10 in the address, else the first race ----
+const want=decodeURIComponent(location.hash.slice(1)).split('-');
+const TRK=FEED.tracks.find(t=>t.code===want[0])||FEED.tracks.find(t=>t.races&&t.races.length);
+if(!TRK)fail('No simulated races are published yet.');
+const RACEX=TRK.races.find(r=>String(r.race)===want[1])||TRK.races[0];
+const hasNew=RACEX.rankings.some(h=>h.erl!=null||h.en!=null);
+const posts=[...RACEX.rankings].map(h=>+h.pp).sort((a,b)=>a-b);
+const RC={n:+RACEX.race,dist:RACEX.distF||furlongs(RACEX.dist),distDisp:distWords(RACEX.dist),type:clean(RACEX['class']||RACEX.cls).split(' · ')[0],
+  surface:(RACEX.surface||'dirt').toLowerCase(),purse:RACEX.purse,post:RACEX.post,scenario:clean(RACEX.pace),
+  F:RACEX.rankings.map(h=>{const st=STYLE[h.style]||['Unknown',null];const c=CLR[+h.pp]||['#888888','#111111'];
+    return {pp:posts.indexOf(+h.pp)+1,prog:String(h.pp),n:hname(h.name),j:person(h.jockey),t:person(h.trainer),ml:h.ml||'',sire:'',
+      erl:h.erl!=null?h.erl:st[1],mid:h.mid!=null?h.mid:st[1],en:h.en!=null?h.en:null,win:+h.win||0,place:+h.place||0,score:+h.score||0,
+      rank:+h.rank,engTop:!!h.eng,style:st[0],cl:c[0],tx:c[1]}})};
+const gen=FEED.generated?new Date(FEED.generated):null;
+const RACE={name:`Race ${RC.n}`,dist:RC.dist};
+const F=RC.F.map(h=>({...h}));
+const NF=F.length,PATH=Math.min(8,58/NF);
+{ // early/middle positions come from running-style averages (lower = closer to the lead); unknown styles sit mid-pack
+  const avg=k=>{const v=F.map(h=>h[k]).filter(x=>x!=null);return v.length?v.reduce((a,b)=>a+b)/v.length:5};
+  for(const k of ['erl','mid']){const m=avg(k);F.forEach(h=>{if(h[k]==null)h[k]=m+.5})}
+  F.forEach(h=>{h.e=-h.erl;h.m=-h.mid;h.l=-h.rank});}
+$('kick').textContent=`${clean(TRK.name).toUpperCase()} · ${clean(FEED.date).toUpperCase()}${RC.post?' · POST '+RC.post:''}`;
+$('ttl').textContent=`Race ${RC.n} · ${RC.type}`;
+$('sub').textContent=[RC.distDisp,RC.surface,`${NF} runners`,RC.purse?`$${Number(RC.purse).toLocaleString()} purse`:'',RC.scenario].filter(Boolean).join(' · ');
+$('fresh').textContent=gen?`Simulated ${gen.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}`:'';
+{const nav=$('races');
+ if(FEED.tracks.length>1){const sel=document.createElement('select');sel.setAttribute('aria-label','Track');FEED.tracks.forEach(t=>{const o=document.createElement('option');o.value=t.code;o.textContent=clean(t.name);if(t===TRK)o.selected=true;sel.appendChild(o)});sel.onchange=()=>{location.hash=sel.value;location.reload()};nav.prepend(sel)}
+ TRK.races.forEach(r=>{const b=document.createElement('button');b.textContent=r.race;b.setAttribute('aria-label','Race '+r.race);if(r===RACEX)b.className='on';b.onclick=()=>{location.hash=TRK.code+'-'+r.race;location.reload()};nav.appendChild(b)})}
+if(!hasNew)$('tag').textContent='FINISH ORDER FROM THE DOUBLING DOWN SIMULATOR · RE-PUBLISH FOR GAS METERS';
+addEventListener('hashchange',()=>location.reload());
+
+// ---------- renderer ----------
+const W=1920,H=1080;
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,alpha:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+const scene=new THREE.Scene();scene.fog=new THREE.FogExp2(0x07060a,0.0016);
+const cam=new THREE.PerspectiveCamera(36,W/H,1,4000);
+scene.add(new THREE.HemisphereLight(0x8a7a9a,0x0a0806,.75));
+const key=new THREE.DirectionalLight(0xffd8a0,1.1);key.position.set(-200,300,260);scene.add(key);
+const comp=new EffectComposer(renderer);comp.addPass(new RenderPass(scene,cam));
+comp.addPass(new UnrealBloomPass(new THREE.Vector2(W,H),.75,.5,.42));comp.addPass(new OutputPass());
+
+// stars
+{const g=new THREE.BufferGeometry(),n=1400,p=new Float32Array(n*3);
+ for(let i=0;i<n;i++){p[i*3]=(Math.random()-.5)*3000;p[i*3+1]=250+Math.random()*700;p[i*3+2]=-1400+Math.random()*900}
+ g.setAttribute('position',new THREE.BufferAttribute(p,3));scene.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xc9b48a,size:2.2,transparent:true,opacity:.5})))}
+
+// ---------- track geometry: one-mile oval, 1 furlong = 100 units ----------
+// u = furlongs around the lap from the left end of the homestretch, run counterclockwise (left to right down the stretch)
+const FL=100,R=2*FL/Math.PI,HALF=FL;    // straights 2f each, turns 2f each
+function P(u,lane=0){u=((u%8)+8)%8;const r=R+lane;
+  if(u<2)return new THREE.Vector3(-HALF+u*FL,0,r);
+  if(u<4){const a=(u-2)/2*Math.PI;return new THREE.Vector3(HALF+r*Math.sin(a),0,r*Math.cos(a))}
+  if(u<6)return new THREE.Vector3(HALF-(u-4)*FL,0,-r);
+  const a=(u-6)/2*Math.PI;return new THREE.Vector3(-HALF-r*Math.sin(a),0,-r*Math.cos(a))}
+const U_FIN=1.6;                         // finish line on the homestretch
+const U_START=U_FIN+8-RACE.dist;         // 1 1/16: the gate sits a sixteenth before the wire
+const uAt=d=>U_START+d;
+
+// track surface ring
+{const inner=-6,outer=58,seg=220;const pos=[],idx=[];
+ for(let i=0;i<=seg;i++){const u=i/seg*8;const a=P(u,inner),b=P(u,outer);pos.push(a.x,0,a.z,b.x,0,b.z);if(i<seg){const k=i*2;idx.push(k,k+1,k+2,k+1,k+3,k+2)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0x3a2616,roughness:1,side:THREE.DoubleSide}));m.position.y=.2;scene.add(m);
+ for(const [ln,op,col] of [[inner,1,0xf3ede2],[outer,.6,0xf3ede2],[inner-2,.5,0xc49a57]]){const pts=[];for(let i=0;i<=seg;i++)pts.push(P(i/seg*8,ln).setY(1.2));
+   scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),new THREE.LineBasicMaterial({color:col,transparent:true,opacity:op})))}}
+// infield + ground
+{const inf=new THREE.Shape();const n=120;for(let i=0;i<=n;i++){const p=P(i/n*8,-8);i?inf.lineTo(p.x,-p.z):inf.moveTo(p.x,-p.z)}
+ const m=new THREE.Mesh(new THREE.ShapeGeometry(inf),new THREE.MeshStandardMaterial({color:0x0f1f14,roughness:1}));m.rotation.x=-Math.PI/2;m.position.y=.15;scene.add(m);
+ const lake=new THREE.Mesh(new THREE.CircleGeometry(1,48),new THREE.MeshStandardMaterial({color:0x0a1420,roughness:.2,metalness:.6}));lake.scale.set(70,26,1);lake.rotation.x=-Math.PI/2;lake.position.set(-10,.3,-5);scene.add(lake);
+ const g=new THREE.Mesh(new THREE.PlaneGeometry(4000,4000),new THREE.MeshStandardMaterial({color:0x07060a,roughness:1}));g.rotation.x=-Math.PI/2;scene.add(g)}
+// grandstand along the homestretch, lit windows
+{const cv=document.createElement('canvas');cv.width=256;cv.height=64;const g=cv.getContext('2d');g.fillStyle='#120e0b';g.fillRect(0,0,256,64);
+ for(let y=6;y<64;y+=12)for(let x=4;x<256;x+=10){if(Math.random()<.45)continue;g.fillStyle=Math.random()<.85?'#ffcf8a':'#ff9aa8';g.globalAlpha=.4+Math.random()*.6;g.fillRect(x,y,6,5)}
+ const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;
+ const mat=new THREE.MeshStandardMaterial({color:0x1a1410,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.9});
+ const st=new THREE.Mesh(new THREE.BoxGeometry(230,34,30),[mat,mat,new THREE.MeshStandardMaterial({color:0x2a2018}),mat,mat,mat]);st.position.set(30,17,R+100);scene.add(st);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(240,3,40),new THREE.MeshStandardMaterial({color:0x2a2018,emissive:0xc49a57,emissiveIntensity:.15}));roof.position.set(30,36,R+96);scene.add(roof)}
+// finish line + furlong poles
+const poles=[];
+{const a=P(U_FIN,-8),b=P(U_FIN,60);
+ const wire=new THREE.Mesh(new THREE.BoxGeometry(1.6,.4,b.z-a.z),new THREE.MeshBasicMaterial({color:0xc8102e}));wire.position.set(a.x,1.4,(a.z+b.z)/2);scene.add(wire);
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,22,12),new THREE.MeshBasicMaterial({color:0xc8102e}));post.position.set(a.x,11,a.z-2);scene.add(post);
+ poles.push({p:new THREE.Vector3(a.x,26,a.z-2),t:'FINISH',fin:true});
+ for(let k=1;k<=8;k++){const u=U_FIN-k;const p=P(u,-9);const m=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,10,8),new THREE.MeshBasicMaterial({color:0xc49a57}));m.position.set(p.x,5,p.z);scene.add(m);
+   if([2,4,6].includes(k))poles.push({p:new THREE.Vector3(p.x,13,p.z),t:`${k/8===.25?'¼':k/8===.5?'½':'¾'} POLE`})}}
+// starting gate
+const gate=new THREE.Group();
+{const gm=new THREE.MeshStandardMaterial({color:0x2a2018,emissive:0xc49a57,emissiveIntensity:.35});
+ for(let i=0;i<=NF;i++){const p=P(U_START,(i-.5)*PATH+2);const b=new THREE.Mesh(new THREE.BoxGeometry(4,9,1.2),gm);b.position.set(p.x,4.5,p.z);gate.add(b)}
+ const p0=P(U_START,-.5*PATH+2),p1=P(U_START,(NF-.5)*PATH+2),top=new THREE.Mesh(new THREE.BoxGeometry(5,2,1),new THREE.MeshStandardMaterial({color:0x2a2018,emissive:0xc49a57,emissiveIntensity:.5}));
+ top.position.copy(p0).add(p1).multiplyScalar(.5).setY(10);top.scale.z=p0.distanceTo(p1)+2;top.lookAt(p1.clone().setY(10));top.rotateY(Math.PI/2);gate.add(top);scene.add(gate)}
+
+// ---------- horses ----------
+const TANK=34;
+const gradT=(()=>{const cv=document.createElement('canvas');cv.width=4;cv.height=128;const g=cv.getContext('2d');const gr=g.createLinearGradient(0,128,0,0);
+ gr.addColorStop(0,'#111');gr.addColorStop(.7,'#888');gr.addColorStop(1,'#fff');g.fillStyle=gr;g.fillRect(0,0,4,128);return new THREE.CanvasTexture(cv)})();
+const pick=[];
+for(const h of F){
+  const col=new THREE.Color(h.cl);const dark=col.getHSL({}).l<.15;
+  const mat=new THREE.MeshStandardMaterial({color:col.clone().multiplyScalar(.4),emissive:dark?new THREE.Color(0x2a2a2a):col,emissiveMap:gradT,emissiveIntensity:.95,roughness:.4,transparent:true});
+  const geo=new THREE.BoxGeometry(3.4,1,3.4);geo.translate(0,.5,0);
+  h.mesh=new THREE.Mesh(geo,mat);h.mesh.scale.y=TANK;scene.add(h.mesh);
+  h.edge=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6,1,3.6).translate(0,.5,0)),new THREE.LineBasicMaterial({color:dark?0xf2cf2a:0xc49a57,transparent:true,opacity:dark?.9:.55}));h.edge.scale.y=TANK;scene.add(h.edge);
+  h.glass=new THREE.Mesh(new THREE.BoxGeometry(3.6,1,3.6).translate(0,.5,0),new THREE.MeshBasicMaterial({color:dark?0xf2cf2a:col,transparent:true,opacity:.07,depthWrite:false}));h.glass.scale.y=TANK;scene.add(h.glass);
+  h.cap=new THREE.Mesh(new THREE.BoxGeometry(3.9,.5,3.9),new THREE.MeshBasicMaterial({color:dark?0xf2cf2a:0xfff1d6}));scene.add(h.cap);
+  h.base=new THREE.Mesh(new THREE.CylinderGeometry(3,3,.5,20),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9}));scene.add(h.base);
+  h.trail=new THREE.Mesh(new THREE.PlaneGeometry(1,3),new THREE.MeshBasicMaterial({color:dark?0xf2cf2a:col,transparent:true,opacity:.35,depthWrite:false}));h.trail.rotation.x=-Math.PI/2;scene.add(h.trail);
+  h.mesh.userData.h=h;h.glass.userData.h=h;pick.push(h.mesh,h.glass);h.pos=new THREE.Vector3();h.lane=0;h.laneS=null;h.d=0;h.dim=1;h.fuel=100;
+}
+
+// ---------- race model ----------
+// Early and middle: each horse's running-style average position (the same pstyerl/pstymid inputs the simulator reads).
+// Finish: the simulator's ranking, spaced by its score gaps. Gaps are drawn to a readable scale, not exact lengths.
+const DD=RACE.dist,X1=DD*.3,X2=DD*.7;
+const STAGES=[
+ {k:'e',from:0,to:X1,title:'Out of the gate',label:'early'},
+ {k:'m',from:X1,to:X2,title:'Into the far turn',label:'middle'},
+ {k:'l',from:X2,to:DD,title:'The stretch run',label:'late'}];
+const POSK=.05; // furlongs drawn per running position
+{const me=Math.min(...F.map(h=>h.erl)),mm=Math.min(...F.map(h=>h.mid));
+ F.forEach(h=>{h.ge=(h.erl-me)*POSK;h.gm=(h.mid-mm)*POSK});
+ const bySim=[...F].sort((a,b)=>a.rank-b.rank);let acc=0;
+ bySim.forEach((h,i)=>{if(i)acc+=Math.max(.035,Math.min(.09,(bySim[i-1].score-h.score)*.012));h.gl=acc});}
+const ord=k=>[...F].sort((a,b)=>b[k]-a[k]);
+const rankOf=(k,h)=>ord(k).indexOf(h);
+const ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+function gapAt(h,d){ // gate 0 -> early shape by 18% of the trip -> middle by 58% -> simulator order at the wire
+  const a=DD*.18,b=DD*.58;
+  if(d<a)return h.ge*ss(d/a);
+  if(d<b)return h.ge+(h.gm-h.ge)*ss((d-a)/(b-a));
+  return h.gm+(h.gl-h.gm)*ss((d-b)/(DD-b));}
+function laneAt(h,d){ // where each horse WANTS to be. Everyone wants the rail; traffic decides who gets it.
+  const start=(h.pp-1)*PATH+2,lRank=h.rank-1,s0=DD*.78;
+  const stretch=lRank<3?PATH*(1.3+lRank):2;
+  const c=Math.min(1.2,DD*.15);
+  if(d<c)return start+(2-start)*ss(d/c);
+  if(d<s0)return 2;
+  return 2+(stretch-2)*ss((d-s0)/Math.min(1,DD-s0));}
+
+// ---------- gas meter ----------
+// Gas into the stretch comes from the simulator's energy ratio (early pace fig ÷ late pace fig):
+// 1.00 = even energy (50%); a horse that spends early (ratio above 1) has less left, one that saves (below 1) has more.
+// Crossing over to the rail while in front costs extra (computed from the traffic below).
+for(const h of F){h.reserve=h.en==null?50:Math.max(10,Math.min(95,50-120*(h.en-1)));h.cross=0;h.f6=h.reserve}
+function fuelAt(h,d){
+  if(d<=X2)return 100-h.cross*ss(Math.min(d/Math.min(1.5,X1),1))-(100-h.reserve)*(d/X2);
+  return h.f6*(1-.92*ss((d-X2)/(DD-X2)));}
+
+// ---------- traffic: lanes worked out once for the whole race ----------
+// Rules: everyone wants the rail; a horse alongside can't move into another's path; a horse about to run up on one in front
+// (contact within the next 0.15 furlong) steers outside it;
+// lateral moves are limited (no teleporting across the track). Same answer whether playing or scrubbing.
+const TS=.005,SEP=Math.max(4.4,PATH*.82),NEAR=.055,LMAX=.38; // step (f), lane gap, alongside window (f), lookahead (f), max lateral move per step
+(function(){
+  const N=Math.ceil(RACE.dist/TS)+1;
+  F.forEach(h=>{h.rk=new Uint8Array(N);h.lanes=new Float32Array(N);h.cur=(h.pp-1)*PATH+2;h.prevd=0});
+  let worst=99;
+  for(let i=0;i<N;i++){const d=Math.min(RACE.dist,i*TS);
+    const dd=F.map(h=>Math.max(0,d-gapAt(h,d)));
+    const next=F.map((h,k)=>{let lo=2,hi=200;const want=laneAt(h,d),my=dd[k],close=my-h.prevd;
+      F.forEach((q,j)=>{if(q===h)return;const rel=dd[j]-my;
+        if(Math.abs(rel)<NEAR){if(q.cur<h.cur||(q.cur===h.cur&&q.pp<h.pp))lo=Math.max(lo,q.cur+SEP);else hi=Math.min(hi,q.cur-SEP)}
+        else if(rel>0&&Math.abs(q.cur-h.cur)<SEP+2){const c=close-(dd[j]-q.prevd);if(c>1e-6&&(rel-NEAR)/c*TS<.15)lo=Math.max(lo,q.cur+SEP)}});
+      let t=Math.max(lo,Math.min(hi,want));if(lo>hi)t=lo;
+      return h.cur+Math.max(-LMAX,Math.min(LMAX,t-h.cur));});
+    F.forEach((h,k)=>{h.cur=next[k];h.lanes[i]=h.cur;h.prevd=dd[k];h.rk[i]=dd.filter(x=>x>dd[k]+1e-9).length});
+    for(let a=0;a<F.length;a++)for(let b=a+1;b<F.length;b++){const pa=P(uAt(dd[a]),F[a].cur),pb=P(uAt(dd[b]),F[b].cur);worst=Math.min(worst,pa.distanceTo(pb))}
+  }
+  // gas cost of crossing over = how far each horse moved in toward the rail in the first 1.5 furlongs.
+  // Clearing the field to get over (running in the front half) costs full price; dropping in behind costs a quarter.
+  const k15=Math.round(Math.min(1.5,X1)/TS);
+  F.forEach(h=>{let inward=0;for(let i=1;i<=k15;i++)inward+=Math.max(0,h.lanes[i-1]-h.lanes[i])*(h.rk[i]<3?1:.25);h.cross=inward/PATH*4;h.f6=Math.max(5,h.reserve-h.cross)});
+  window.__minGap=worst;})();
+function laneTrack(h,d){const x=Math.max(0,Math.min(RACE.dist,d))/TS,i=Math.floor(x),f=x-i;const a=h.lanes[Math.min(i,h.lanes.length-1)],b=h.lanes[Math.min(i+1,h.lanes.length-1)];return a+(b-a)*f}
+
+// ---------- labels ----------
+const LAB=$('labels');
+for(const h of F){const e=document.createElement('div');e.className='pl';e.innerHTML=`<b style="background:${h.cl};color:${h.tx};${h.cl==='#141414'?'outline:2px solid #f2cf2a':''}">${esc(h.prog)}</b><span>${esc(h.n)}</span>`;LAB.appendChild(e);h.el=e}
+for(const p of poles){const e=document.createElement('div');e.className='pole';e.textContent=p.t;if(p.fin)e.style.color='#ff5b72';LAB.appendChild(e);p.el=e}
+const v3=new THREE.Vector3();
+function proj(p){v3.copy(p).project(cam);return {x:(v3.x+1)/2*W,y:(1-v3.y)/2*H,ok:v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1}}
+
+// ---------- pylon ----------
+const rows=$('rows');
+F.forEach(h=>{const r=document.createElement('div');r.className='py';r.style.position='absolute';r.style.left=0;r.style.right=0;
+  r.innerHTML=`<span class="pos"></span><i style="background:${h.cl};color:${h.tx};${h.cl==='#141414'?'outline:2px solid #f2cf2a':''}">${esc(h.prog)}</i><span>${esc(h.n)}<u class="gas"><s></s></u></span><em></em>`;rows.appendChild(r);h.row=r});
+const RH=NF>9?36:46;$('pylon').style.setProperty('--rh',RH+'px');rows.style.height=NF*RH+'px';if(NF>9)$('pylon').classList.add('tight');
+
+// ---------- card ----------
+const card=$('card');
+function showCard(h){if(!h){card.classList.remove('on');return}
+  const s=curStage();const k=s?s.k:'e';
+  card.style.setProperty('--s',h.cl==='#141414'?'#3a3320':h.cl);card.style.setProperty('--a',h.cl==='#141414'?'#f2cf2a':h.cl);
+  const en=h.en==null?'n/a':h.en.toFixed(2);
+  card.innerHTML=`<div class="cf"><div class="ci"><div class="band"><div class="pp" style="background:${h.cl};color:${h.tx};${h.cl==='#141414'?'outline:3px solid #f2cf2a':''}">${esc(h.prog)}</div>
+   <div class="bf"><b>${h.win.toFixed(1)}<small style="font-size:44px">%</small></b><span>SIM WIN · PLACE ${h.place.toFixed(1)}%</span></div></div>
+   <div class="cb"><h2>${esc(h.n)}</h2><div class="who">${esc(h.t)} · ${esc(h.j)}</div>
+   <div class="pace"><div class="${k==='e'?'hi':''}"><small>STYLE</small><b style="font-size:24px">${esc(h.style)}</b></div><div class="${k==='m'?'hi':''}"><small>SIM RANK</small><b>${h.rank} of ${NF}</b></div><div class="${k==='l'?'hi':''}"><small>SIM SCORE</small><b>${h.score}</b></div></div>
+   <div class="ln"><em>GAS NOW</em>${Math.round(h.fuel)}% · <em>INTO THE STRETCH</em>${Math.round(h.f6)}% · energy ratio ${en}</div>
+   <div class="ln"><em>MORNING LINE</em>${esc(h.ml)}${h.sire?` · by ${esc(h.sire)}`:''}${h.engTop?' · <em style="margin-left:6px">ENGINE TOP</em>':''}</div></div></div></div>`;
+  card.classList.remove('on');void card.offsetWidth;card.classList.add('on')}
+
+// ---------- timeline + playback ----------
+const banner=$('banner');
+function showBanner(a,b,c){if(!a){banner.classList.remove('on');return}banner.children[0].textContent=a;banner.children[1].textContent=b;banner.children[2].textContent=c||'';banner.classList.add('on')}
+{const T=$('ticks');[['GATE',0],['EARLY',X1],['MIDDLE',X2],['FINISH',RACE.dist]].forEach(([t,d])=>{const e=document.createElement('div');e.className='tk';e.style.left=d/RACE.dist*100+'%';e.textContent=t;T.appendChild(e)})}
+let D=0,playing=false,speed=.36,hold=0,lastStage=-1,focus=null,finished=false;
+const curStage=()=>STAGES.find(s=>D>=s.from&&D<s.to)||(D>=RACE.dist?STAGES[2]:null);
+function announce(i){const s=STAGES[i];const top=ord(s.k)[0];
+  const sub=i<2?`Projected leader: ${top.n} · ${top.style}`:`Simulator's top pick: ${top.n} · ${top.win.toFixed(1)}% to win`;
+  showBanner(`STAGE ${i+1} · ${s.label.toUpperCase()} PACE`,s.title,sub);hold=2.6}
+function play(v){playing=v;$('bPlay').textContent=v?'❚❚':'▶';if(v&&finished)restart(true)}
+function restart(go){D=0;finished=false;lastStage=-1;hold=0;showBanner(null);showCard(null);focus=null;
+  showBanner('THE FIELD IS LOADED',`${clean(TRK.name)} · Race ${RC.n}`,`${RC.distDisp} · ${NF} runners`);hold=go?2.2:0;$('call').textContent='AT THE GATE'}
+$('bPlay').onclick=()=>play(!playing);
+$('bStage').onclick=()=>{const nx=STAGES.find(s=>s.to>D+.01);if(nx){D=nx.to-.001;lastStage=STAGES.indexOf(nx)-1}showBanner(null);hold=0;if(!playing)play(true)};
+$('rng').addEventListener('input',e=>{play(false);D=+e.target.value/1000*RACE.dist;finished=D>=RACE.dist;showBanner(null);lastStage=STAGES.findIndex(s=>s.to>D)});
+addEventListener('keydown',e=>{const k=e.key;if(k===' '){e.preventDefault();play(!playing)}else if(k==='ArrowRight')$('bStage').click();else if(k==='r'||k==='R'){restart(false);play(false)}else if(k==='h'||k==='H')stageEl.classList.toggle('hide');else if(k==='Escape'){focus=null;showCard(null)}});
+const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
+$('c').addEventListener('pointerdown',e=>{const r=$('c').getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(mv,cam);
+  const hit=ray.intersectObjects(pick)[0];if(hit){focus=hit.object.userData.h;showCard(focus);play(false)}else{focus=null;showCard(null)}});
+rows.addEventListener('click',e=>{const r=e.target.closest('.py');const h=F.find(x=>x.row===r);if(h){focus=h;showCard(h);play(false)}});
+
+// ---------- loop ----------
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clock=new THREE.Clock();let T=0;
+const cp=new THREE.Vector3(),cl=new THREE.Vector3();let camInit=false;
+restart(false);
+function frame(){
+  const dt=Math.min(clock.getDelta(),.05);T+=dt;
+  if(playing){
+    if(hold>0){hold-=dt;if(hold<=0)showBanner(null)}
+    else if(!finished){
+      const si=STAGES.findIndex(s=>D>=s.from&&D<s.to);
+      if(si>lastStage){lastStage=si;announce(si)}
+      else{D=Math.min(RACE.dist,D+dt*speed*(D>DD-1.1?.75:1));if(D>=RACE.dist){finished=true;const w=ord('l')[0],e=F.find(h=>h.engTop);showBanner("SIMULATOR'S FINISH",w.n,`Win ${w.win.toFixed(1)}% · Place ${w.place.toFixed(1)}% · score ${w.score}`+(e&&e!==w?` · Engine's top pick: ${e.n}`:' · Engine agrees'));setTimeout(()=>{if(finished)play(false)},5200)}}
+    }
+  }
+  $('rng').value=Math.round(D/RACE.dist*1000);const pc=D/RACE.dist*100;$('fill').style.width=pc+'%';$('knob').style.left=pc+'%';
+  // place horses
+  let leadD=0;
+  for(const h of F){h.d=Math.max(0,D-gapAt(h,D));h.want=laneAt(h,D);h.fuel=Math.max(2,fuelAt(h,D));leadD=Math.max(leadD,h.d)}
+  for(const h of F){
+    h.lane=laneTrack(h,D);
+    const u=uAt(h.d);const p=P(u,h.lane);h.pos.copy(p);
+    const want=focus&&focus!==h?.25:1;h.dim+=(want-h.dim)*.12;
+    const fy=TANK*h.fuel/100;h.mesh.scale.y=fy;h.glass.position.copy(p);h.glass.material.opacity=.07*h.dim;
+    h.mesh.material.emissiveIntensity=h.fuel<18?.55+.4*Math.abs(Math.sin(T*6)):.95;
+    h.mesh.position.copy(p);h.edge.position.copy(p);h.mesh.material.opacity=h.dim;h.edge.material.opacity=(h.cl==='#141414'?.9:.55)*h.dim;
+    h.cap.position.copy(p).y=fy+.3;h.cap.material.transparent=true;h.cap.material.opacity=h.dim;
+    h.base.position.copy(p).y=.6;h.base.material.opacity=.9*h.dim;
+    const tail=P(u-.05,h.lane),mid=p.clone().add(tail).multiplyScalar(.5);h.trail.position.set(mid.x,.5,mid.z);
+    h.trail.scale.x=D>0&&D<RACE.dist?p.distanceTo(tail):0.001;h.trail.rotation.z=-Math.atan2(p.z-tail.z,p.x-tail.x)}
+  gate.visible=D<1.2;
+  // running order
+  const order=[...F].sort((a,b)=>b.d-a.d);
+  order.forEach((h,i)=>{h.row.style.transform=`translateY(${i*RH}px)`;h.row.querySelector('.pos').textContent=i+1;
+    const st=curStage();h.row.querySelector('em').textContent=D>0&&st?(st.k==='l'?`${h.win.toFixed(1)}%`:h.style):'';
+    const g=h.row.querySelector('.gas s');g.style.width=h.fuel+'%';g.classList.toggle('low',h.fuel<18)});
+  const s=curStage();$('call').textContent=D===0?'IN THE GATE':finished?'FINISH':s?['EARLY','MIDDLE','STRETCH'][STAGES.indexOf(s)]:'';
+  // camera: wide at the gate, then ride beside the pack from the outside rail
+  let minD=99;for(const h of F)minD=Math.min(minD,h.d);const cu=uAt(Math.min((leadD+minD)/2,RACE.dist));const c=P(cu,28);
+  let wp,wl;
+  if(focus){wl=focus.pos.clone().setY(TANK*.5);const o=P(uAt(focus.d)-.25,-110);wp=o.setY(60)}
+  else if(D===0&&!playing){wl=new THREE.Vector3(0,0,-10);wp=new THREE.Vector3(0,620,-560)}
+  else if(finished){const f=P(U_FIN,20);wl=f.clone().setY(30);wp=P(U_FIN-.5,-150).setY(80)}
+  else{const pc=P(cu+.05,18);wl=pc.setY(30);const o=P(cu-.42,-130);wp=o.setY(115+(reduce?0:Math.sin(T*.3)*6))}
+  if(!camInit){cp.copy(wp);cl.copy(wl);camInit=true}
+  const k=1-Math.pow(.18,dt);cp.lerp(wp,k);cl.lerp(wl,k);cam.position.copy(cp);cam.lookAt(cl);
+  const sh=card.classList.contains('on')?-240:0;cam.userData.sh=(cam.userData.sh||0)+(sh-(cam.userData.sh||0))*k;cam.setViewOffset(W,H,-cam.userData.sh,0,W,H);cam.updateMatrixWorld();
+  // labels
+  const placed=[];
+  for(const h of order){const p=proj(h.pos.clone().setY(TANK+4));let on=p.ok&&h.dim>.6&&!(banner.classList.contains('on')&&p.y<400&&p.x>560&&p.x<1320);
+    if(on&&placed.some(q=>Math.abs(q[0]-p.x)<70&&Math.abs(q[1]-p.y)<56))on=false;if(on)placed.push([p.x,p.y]);
+    h.el.style.opacity=on?1:0;if(on)h.el.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`}
+  for(const p of poles){const q=proj(p.p);p.el.style.opacity=q.ok?.9:0;if(q.ok)p.el.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`}
+  comp.render();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__rp={RC,snap:()=>{camInit=false},setD:v=>{D=v;finished=v>=RACE.dist},play,restart,F,showCard,set focus(v){focus=v},announce,showBanner};
+</script>
+</body>
+</html>
