@@ -24,6 +24,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--cream
 .pl{position:absolute;left:0;top:0;white-space:nowrap;text-align:center;transition:opacity .3s}
 .pl b{display:inline-block;min-width:30px;padding:0 6px;font:900 22px/30px 'Barlow Condensed';border-radius:4px}
 .pl span{display:block;margin-top:3px;font:700 17px 'Barlow Condensed';color:#fff;letter-spacing:.04em;text-shadow:0 2px 6px #000}
+.ic{position:absolute;left:0;top:0;font-size:34px;line-height:1;filter:drop-shadow(0 0 10px #c49a57) drop-shadow(0 2px 4px #000);transition:opacity .3s}
 .pole{position:absolute;left:0;top:0;font:800 15px 'Barlow Condensed';color:var(--gold);letter-spacing:.1em;opacity:.8;transition:opacity .3s}
 </style>
 <div id="labels"></div>
@@ -60,7 +61,7 @@ h1{margin:0;font:900 66px/1 'Cinzel',serif;color:var(--cream);text-shadow:0 4px 
 .tight .py{font-size:19px}.tight .py i{width:28px;height:28px;font-size:17px}.tight .py .pos{font-size:20px}#pylon{top:240px}
 .py em{font-style:normal;font:800 17px 'Barlow Condensed';color:var(--gold);letter-spacing:.04em}
 </style>
-<div id="pylon"><h3><span>RUNNING ORDER</span><span id="call">IN THE GATE</span></h3><div id="rows" style="position:relative"></div><div class="lg">Bar height = gas left in the tank, from the simulator's energy ratio (early pace fig ÷ late pace fig), plus the cost of crossing over to the rail. Early and middle positions come from each horse's running style.</div></div>
+<div id="pylon"><h3><span>RUNNING ORDER</span><span id="call">IN THE GATE</span></h3><div id="rows" style="position:relative"></div><div class="lg">Bar height = closing kick: each horse's late pace figure, scaled to the best closer in this field. Early and middle positions come from running style; the finish is the simulator's order.</div></div>
 
 <style>
 #card{position:absolute;right:64px;top:196px;width:460px;opacity:0;transform:perspective(1200px) rotateY(-70deg) translateX(120px);transform-origin:right center;transition:opacity .5s,transform .9s cubic-bezier(.2,1.4,.4,1);pointer-events:none}
@@ -153,14 +154,14 @@ const want=decodeURIComponent(location.hash.slice(1)).split('-');
 const TRK=FEED.tracks.find(t=>t.code===want[0])||FEED.tracks.find(t=>t.races&&t.races.length);
 if(!TRK)fail('No simulated races are published yet.');
 const RACEX=TRK.races.find(r=>String(r.race)===want[1])||TRK.races[0];
-const hasNew=RACEX.rankings.some(h=>h.erl!=null||h.en!=null);
+const hasNew=RACEX.rankings.some(h=>h.lpf!=null);
 const posts=[...RACEX.rankings].map(h=>+h.pp).sort((a,b)=>a-b);
 const RC={n:+RACEX.race,dist:RACEX.distF||furlongs(RACEX.dist),distDisp:distWords(RACEX.dist),type:clean(RACEX['class']||RACEX.cls).split(' · ')[0],
   surface:(RACEX.surface||'dirt').toLowerCase(),purse:RACEX.purse,post:RACEX.post,scenario:clean(RACEX.pace),
   F:RACEX.rankings.map(h=>{const st=STYLE[h.style]||['Unknown',null];const c=CLR[+h.pp]||['#888888','#111111'];
     return {pp:posts.indexOf(+h.pp)+1,prog:String(h.pp),n:hname(h.name),j:person(h.jockey),t:person(h.trainer),ml:h.ml||'',sire:'',
       erl:h.erl!=null?h.erl:st[1],mid:h.mid!=null?h.mid:st[1],en:h.en!=null?h.en:null,win:+h.win||0,place:+h.place||0,score:+h.score||0,
-      rank:+h.rank,engTop:!!h.eng,style:st[0],cl:c[0],tx:c[1]}})};
+      rank:+h.rank,lpf:h.lpf!=null?+h.lpf:null,engTop:!!h.eng,style:st[0],cl:c[0],tx:c[1],lock:!!h.strong,gem:!!h.longshot}})};
 const gen=FEED.generated?new Date(FEED.generated):null;
 const RACE={name:`Race ${RC.n}`,dist:RC.dist};
 const F=RC.F.map(h=>({...h}));
@@ -170,13 +171,13 @@ const NF=F.length,PATH=Math.min(8,58/NF);
   for(const k of ['erl','mid']){const m=avg(k);F.forEach(h=>{if(h[k]==null)h[k]=m+.5})}
   F.forEach(h=>{h.e=-h.erl;h.m=-h.mid;h.l=-h.rank});}
 $('kick').textContent=`${clean(TRK.name).toUpperCase()} · ${clean(FEED.date).toUpperCase()}${RC.post?' · POST '+RC.post:''}`;
-$('ttl').textContent=`Race ${RC.n} · ${RC.type}`;
+$('ttl').textContent=`Race ${RC.n} · ${RC.type}`;{const t=$('ttl');let f=66;t.style.maxWidth='1200px';t.style.whiteSpace='nowrap';while(t.scrollWidth>1200&&f>34){f-=2;t.style.fontSize=f+'px'}}
 $('sub').textContent=[RC.distDisp,RC.surface,`${NF} runners`,RC.purse?`$${Number(RC.purse).toLocaleString()} purse`:'',RC.scenario].filter(Boolean).join(' · ');
 $('fresh').textContent=gen?`Simulated ${gen.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}`:'';
 {const nav=$('races');
  if(FEED.tracks.length>1){const sel=document.createElement('select');sel.setAttribute('aria-label','Track');FEED.tracks.forEach(t=>{const o=document.createElement('option');o.value=t.code;o.textContent=clean(t.name);if(t===TRK)o.selected=true;sel.appendChild(o)});sel.onchange=()=>{location.hash=sel.value;location.reload()};nav.prepend(sel)}
  TRK.races.forEach(r=>{const b=document.createElement('button');b.textContent=r.race;b.setAttribute('aria-label','Race '+r.race);if(r===RACEX)b.className='on';b.onclick=()=>{location.hash=TRK.code+'-'+r.race;location.reload()};nav.appendChild(b)})}
-if(!hasNew)$('tag').textContent='FINISH ORDER FROM THE DOUBLING DOWN SIMULATOR · RE-PUBLISH FOR GAS METERS';
+if(!hasNew)$('tag').textContent='FINISH ORDER FROM THE DOUBLING DOWN SIMULATOR · RE-PUBLISH FOR CLOSING KICK BARS';
 addEventListener('hashchange',()=>location.reload());
 
 // ---------- renderer ----------
@@ -271,7 +272,9 @@ const POSK=.05; // furlongs drawn per running position
 {const me=Math.min(...F.map(h=>h.erl)),mm=Math.min(...F.map(h=>h.mid));
  F.forEach(h=>{h.ge=(h.erl-me)*POSK;h.gm=(h.mid-mm)*POSK});
  const bySim=[...F].sort((a,b)=>a.rank-b.rank);let acc=0;
- bySim.forEach((h,i)=>{if(i)acc+=Math.max(.035,Math.min(.09,(bySim[i-1].score-h.score)*.012));h.gl=acc});}
+ // winning margins follow the simulator's win % gap to the horse behind: a clear favorite wins clear, a tight race finishes tight.
+ // 1 point of win % = 0.012 furlong; every gap is at least 0.03 so no two horses finish on top of each other; capped at 0.4.
+ bySim.forEach((h,i)=>{if(i)acc+=Math.max(.03,Math.min(.4,(bySim[i-1].win-h.win)*.012));h.gl=acc});}
 const ord=k=>[...F].sort((a,b)=>b[k]-a[k]);
 const rankOf=(k,h)=>ord(k).indexOf(h);
 const ss=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -288,14 +291,12 @@ function laneAt(h,d){ // where each horse WANTS to be. Everyone wants the rail; 
   if(d<s0)return 2;
   return 2+(stretch-2)*ss((d-s0)/Math.min(1,DD-s0));}
 
-// ---------- gas meter ----------
-// Gas into the stretch comes from the simulator's energy ratio (early pace fig ÷ late pace fig):
-// 1.00 = even energy (50%); a horse that spends early (ratio above 1) has less left, one that saves (below 1) has more.
-// Crossing over to the rail while in front costs extra (computed from the traffic below).
-for(const h of F){h.reserve=h.en==null?50:Math.max(10,Math.min(95,50-120*(h.en-1)));h.cross=0;h.f6=h.reserve}
-function fuelAt(h,d){
-  if(d<=X2)return 100-h.cross*ss(Math.min(d/Math.min(1.5,X1),1))-(100-h.reserve)*(d/X2);
-  return h.f6*(1-.92*ss((d-X2)/(DD-X2)));}
+// ---------- closing kick bars ----------
+// Bar height = the horse's late pace figure (Trackmaster pfigfin, the same number the simulator weights),
+// scaled to the best closer in this field. No figure (debut, too few starts) = an empty outline.
+{const best=Math.max(0,...F.map(h=>h.lpf||0));
+ F.forEach(h=>{h.kick=!hasNew?100:(h.lpf&&best?Math.max(12,h.lpf/best*100):0);
+   h.kickRank=h.lpf?F.filter(q=>(q.lpf||0)>h.lpf).length+1:null;h.fuel=h.kick;h.f6=h.kick;h.cross=0})}
 
 // ---------- traffic: lanes worked out once for the whole race ----------
 // Rules: everyone wants the rail; a horse alongside can't move into another's path; a horse about to run up on one in front
@@ -320,7 +321,7 @@ const TS=.005,SEP=Math.max(4.4,PATH*.82),NEAR=.055,LMAX=.38; // step (f), lane g
   // gas cost of crossing over = how far each horse moved in toward the rail in the first 1.5 furlongs.
   // Clearing the field to get over (running in the front half) costs full price; dropping in behind costs a quarter.
   const k15=Math.round(Math.min(1.5,X1)/TS);
-  F.forEach(h=>{let inward=0;for(let i=1;i<=k15;i++)inward+=Math.max(0,h.lanes[i-1]-h.lanes[i])*(h.rk[i]<3?1:.25);h.cross=inward/PATH*4;h.f6=Math.max(5,h.reserve-h.cross)});
+  F.forEach(h=>{let inward=0;for(let i=1;i<=k15;i++)inward+=Math.max(0,h.lanes[i-1]-h.lanes[i])*(h.rk[i]<3?1:.25);void inward});
   window.__minGap=worst;})();
 function laneTrack(h,d){const x=Math.max(0,Math.min(RACE.dist,d))/TS,i=Math.floor(x),f=x-i;const a=h.lanes[Math.min(i,h.lanes.length-1)],b=h.lanes[Math.min(i+1,h.lanes.length-1)];return a+(b-a)*f}
 
@@ -328,13 +329,14 @@ function laneTrack(h,d){const x=Math.max(0,Math.min(RACE.dist,d))/TS,i=Math.floo
 const LAB=$('labels');
 for(const h of F){const e=document.createElement('div');e.className='pl';e.innerHTML=`<b style="background:${h.cl};color:${h.tx};${h.cl==='#141414'?'outline:2px solid #f2cf2a':''}">${esc(h.prog)}</b><span>${esc(h.n)}</span>`;LAB.appendChild(e);h.el=e}
 for(const p of poles){const e=document.createElement('div');e.className='pole';e.textContent=p.t;if(p.fin)e.style.color='#ff5b72';LAB.appendChild(e);p.el=e}
+for(const h of F){if(!h.lock&&!h.gem)continue;const e=document.createElement('div');e.className='ic';e.textContent=(h.lock?'🔒':'')+(h.gem?'💎':'');e.title=h.lock?'Strong single':'Longshot';LAB.appendChild(e);h.ic=e}
 const v3=new THREE.Vector3();
 function proj(p){v3.copy(p).project(cam);return {x:(v3.x+1)/2*W,y:(1-v3.y)/2*H,ok:v3.z<1&&Math.abs(v3.x)<1.1&&Math.abs(v3.y)<1.1}}
 
 // ---------- pylon ----------
 const rows=$('rows');
 F.forEach(h=>{const r=document.createElement('div');r.className='py';r.style.position='absolute';r.style.left=0;r.style.right=0;
-  r.innerHTML=`<span class="pos"></span><i style="background:${h.cl};color:${h.tx};${h.cl==='#141414'?'outline:2px solid #f2cf2a':''}">${esc(h.prog)}</i><span>${esc(h.n)}<u class="gas"><s></s></u></span><em></em>`;rows.appendChild(r);h.row=r});
+  r.innerHTML=`<span class="pos"></span><i style="background:${h.cl};color:${h.tx};${h.cl==='#141414'?'outline:2px solid #f2cf2a':''}">${esc(h.prog)}</i><span>${esc(h.n)}${h.lock?' 🔒':''}${h.gem?' 💎':''}<u class="gas"><s></s></u></span><em></em>`;rows.appendChild(r);h.row=r});
 const RH=NF>9?36:46;$('pylon').style.setProperty('--rh',RH+'px');rows.style.height=NF*RH+'px';if(NF>9)$('pylon').classList.add('tight');
 
 // ---------- card ----------
@@ -342,12 +344,12 @@ const card=$('card');
 function showCard(h){if(!h){card.classList.remove('on');return}
   const s=curStage();const k=s?s.k:'e';
   card.style.setProperty('--s',h.cl==='#141414'?'#3a3320':h.cl);card.style.setProperty('--a',h.cl==='#141414'?'#f2cf2a':h.cl);
-  const en=h.en==null?'n/a':h.en.toFixed(2);
+  const ord_=n=>n+((n%100>=11&&n%100<=13)?'th':({1:'st',2:'nd',3:'rd'}[n%10]||'th'));
   card.innerHTML=`<div class="cf"><div class="ci"><div class="band"><div class="pp" style="background:${h.cl};color:${h.tx};${h.cl==='#141414'?'outline:3px solid #f2cf2a':''}">${esc(h.prog)}</div>
    <div class="bf"><b>${h.win.toFixed(1)}<small style="font-size:44px">%</small></b><span>SIM WIN · PLACE ${h.place.toFixed(1)}%</span></div></div>
-   <div class="cb"><h2>${esc(h.n)}</h2><div class="who">${esc(h.t)} · ${esc(h.j)}</div>
+   <div class="cb"><h2>${esc(h.n)}${h.lock?' 🔒':''}${h.gem?' 💎':''}</h2><div class="who">${esc(h.t)} · ${esc(h.j)}</div>
    <div class="pace"><div class="${k==='e'?'hi':''}"><small>STYLE</small><b style="font-size:24px">${esc(h.style)}</b></div><div class="${k==='m'?'hi':''}"><small>SIM RANK</small><b>${h.rank} of ${NF}</b></div><div class="${k==='l'?'hi':''}"><small>SIM SCORE</small><b>${h.score}</b></div></div>
-   <div class="ln"><em>GAS NOW</em>${Math.round(h.fuel)}% · <em>INTO THE STRETCH</em>${Math.round(h.f6)}% · energy ratio ${en}</div>
+   <div class="ln"><em>CLOSING KICK</em>${h.lpf?`late pace figure ${Math.round(h.lpf)} · ${h.kickRank===1?'best':ord_(h.kickRank)} in this field`:'no late pace figure yet'}</div>
    <div class="ln"><em>MORNING LINE</em>${esc(h.ml)}${h.sire?` · by ${esc(h.sire)}`:''}${h.engTop?' · <em style="margin-left:6px">ENGINE TOP</em>':''}</div></div></div></div>`;
   card.classList.remove('on');void card.offsetWidth;card.classList.add('on')}
 
@@ -390,13 +392,13 @@ function frame(){
   $('rng').value=Math.round(D/RACE.dist*1000);const pc=D/RACE.dist*100;$('fill').style.width=pc+'%';$('knob').style.left=pc+'%';
   // place horses
   let leadD=0;
-  for(const h of F){h.d=Math.max(0,D-gapAt(h,D));h.want=laneAt(h,D);h.fuel=Math.max(2,fuelAt(h,D));leadD=Math.max(leadD,h.d)}
+  for(const h of F){h.d=Math.max(0,D-gapAt(h,D));h.want=laneAt(h,D);leadD=Math.max(leadD,h.d)}
   for(const h of F){
     h.lane=laneTrack(h,D);
     const u=uAt(h.d);const p=P(u,h.lane);h.pos.copy(p);
     const want=focus&&focus!==h?.25:1;h.dim+=(want-h.dim)*.12;
-    const fy=TANK*h.fuel/100;h.mesh.scale.y=fy;h.glass.position.copy(p);h.glass.material.opacity=.07*h.dim;
-    h.mesh.material.emissiveIntensity=h.fuel<18?.55+.4*Math.abs(Math.sin(T*6)):.95;
+    const fy=Math.max(.3,TANK*h.kick/100);h.mesh.scale.y=fy;h.glass.position.copy(p);h.glass.material.opacity=.07*h.dim;
+    h.mesh.visible=h.kick>0;
     h.mesh.position.copy(p);h.edge.position.copy(p);h.mesh.material.opacity=h.dim;h.edge.material.opacity=(h.cl==='#141414'?.9:.55)*h.dim;
     h.cap.position.copy(p).y=fy+.3;h.cap.material.transparent=true;h.cap.material.opacity=h.dim;
     h.base.position.copy(p).y=.6;h.base.material.opacity=.9*h.dim;
@@ -407,7 +409,7 @@ function frame(){
   const order=[...F].sort((a,b)=>b.d-a.d);
   order.forEach((h,i)=>{h.row.style.transform=`translateY(${i*RH}px)`;h.row.querySelector('.pos').textContent=i+1;
     const st=curStage();h.row.querySelector('em').textContent=D>0&&st?(st.k==='l'?`${h.win.toFixed(1)}%`:h.style):'';
-    const g=h.row.querySelector('.gas s');g.style.width=h.fuel+'%';g.classList.toggle('low',h.fuel<18)});
+    const g=h.row.querySelector('.gas s');g.style.width=h.kick+'%'});
   const s=curStage();$('call').textContent=D===0?'IN THE GATE':finished?'FINISH':s?['EARLY','MIDDLE','STRETCH'][STAGES.indexOf(s)]:'';
   // camera: wide at the gate, then ride beside the pack from the outside rail
   let minD=99;for(const h of F)minD=Math.min(minD,h.d);const cu=uAt(Math.min((leadD+minD)/2,RACE.dist));const c=P(cu,28);
@@ -421,9 +423,11 @@ function frame(){
   const sh=card.classList.contains('on')?-240:0;cam.userData.sh=(cam.userData.sh||0)+(sh-(cam.userData.sh||0))*k;cam.setViewOffset(W,H,-cam.userData.sh,0,W,H);cam.updateMatrixWorld();
   // labels
   const placed=[];
-  for(const h of order){const p=proj(h.pos.clone().setY(TANK+4));let on=p.ok&&h.dim>.6&&!(banner.classList.contains('on')&&p.y<400&&p.x>560&&p.x<1320);
-    if(on&&placed.some(q=>Math.abs(q[0]-p.x)<70&&Math.abs(q[1]-p.y)<56))on=false;if(on)placed.push([p.x,p.y]);
+  for(const h of [...order].sort((a,b)=>(b.ic?1:0)-(a.ic?1:0))){const p=proj(h.pos.clone().setY(TANK+4));let on=p.ok&&h.dim>.6&&!(banner.classList.contains('on')&&p.y<400&&p.x>560&&p.x<1320);
+    if(on&&!h.ic&&placed.some(q=>Math.abs(q[0]-p.x)<70&&Math.abs(q[1]-p.y)<56))on=false;if(on)placed.push([p.x,p.y]);
     h.el.style.opacity=on?1:0;if(on)h.el.style.transform=`translate(${p.x}px,${p.y}px) translate(-50%,-100%)`}
+  for(const h of F){if(!h.ic)continue;const lp=h.el.style.opacity==='1';const q=proj(h.pos.clone().setY(TANK+(lp?4:2)));
+    h.ic.style.opacity=q.ok?h.dim:0;if(q.ok)h.ic.style.transform=`translate(${q.x}px,${q.y-(lp?58:8)}px) translate(-50%,-100%)`}
   for(const p of poles){const q=proj(p.p);p.el.style.opacity=q.ok?.9:0;if(q.ok)p.el.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-100%)`}
   comp.render();requestAnimationFrame(frame);
 }

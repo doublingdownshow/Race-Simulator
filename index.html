@@ -9334,7 +9334,9 @@ function _printPublicSheet(allTrackResults) {
             erl: (h.pstyerl != null) ? h.pstyerl : ((h.pallstyerl != null) ? h.pallstyerl : null),
             mid: (h.pstymid != null) ? h.pstymid : ((h.pallstymid != null) ? h.pallstymid : null),
             en: (function(){ try { var v = energyRatioOf(h); return (v == null || !isFinite(v)) ? null : Math.round(v * 1000) / 1000; } catch(e) { return null; } })(),
-            eng: !!h.engTop
+            eng: !!h.engTop,
+            /* v4.38 — late pace figure (closing kick) for the race preview bars; 0 = no figure */
+            lpf: (function(){ var v = (h.pfigfin != null) ? h.pfigfin : h.pallfigfin; v = parseFloat(v); return (v > 0) ? v : null; })()
           };
         }),
         scratched: race.horses.filter(function(h){ return h.scratched; })
